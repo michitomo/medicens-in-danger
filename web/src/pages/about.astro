@@ -45,6 +45,29 @@ const sources = (stats as any).sources as Record<string, { label: string; url: s
     公開情報からは取得できません。本サイトの「原薬製造国 不明」表示はそうした構造的な情報非対称の表れでもあります。
   </p>
 
+  <h3>「日本」表記の解釈に注意</h3>
+  <p>
+    JGA 自主公開で「日本」と申告されているものは、<strong>原薬製造工程の最終国</strong>を指します。
+    そのため、海外から輸入した中間体・粗原薬を国内で精製・加工したものも「日本」として表示されます。
+  </p>
+  <p>
+    <a href="https://www.mhlw.go.jp/content/10807000/001174281.pdf" target="_blank" rel="noopener">厚生労働省の調査（令和3年度・後発医薬品の原薬調達状況、日本薬業貿易協会資料）</a>では：
+  </p>
+  <table class="origin-breakdown">
+    <thead><tr><th>カテゴリ</th><th>金額%</th><th>品目数%</th></tr></thead>
+    <tbody>
+      <tr><td>① 全工程を国内製造（<strong>純国産</strong>）</td><td>29.1%</td><td>32.4%</td></tr>
+      <tr><td>② 中間体輸入＋国内反応</td><td>6.3%</td><td>7.2%</td></tr>
+      <tr><td>③ 粗品/最終品輸入＋国内精製・加工</td><td>3.9%</td><td>5.7%</td></tr>
+      <tr><td>④ 輸入原薬をそのまま使用</td><td>57.1%</td><td>50.4%</td></tr>
+    </tbody>
+  </table>
+  <p>
+    つまり <strong>サプライチェーンに海外が含まれる原薬は約7割</strong>、純国産は約3割。
+    JGA の自主公開「日本」表記は ①+②+③ を一括りにしているため、本サイトの「日本」カウントは MHLW の「純国産」より過大になります。
+    キョーリンリメディオが「中華人民共和国（最終精製：日本）」のように明示してくれた品については、当サイトでは中国側のみを主国とし、「国内最終精製」を別注釈として表示しています。
+  </p>
+
   <h2>今は対応していないこと（次回更新の予定）</h2>
   <ul>
     <li>JGA 残り 23 社の原薬製造国データ</li>
@@ -83,4 +106,16 @@ const sources = (stats as any).sources as Record<string, { label: string; url: s
 <style>
   ul.sources { font-size: 0.9rem; }
   .muted { color: var(--muted); font-size: 0.85rem; }
+  table.origin-breakdown {
+    border-collapse: collapse;
+    margin: 0.5rem 0 1rem;
+    font-size: 0.9rem;
+  }
+  table.origin-breakdown th, table.origin-breakdown td {
+    padding: 0.4rem 0.8rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  table.origin-breakdown th { background: #f9fafb; }
+  table.origin-breakdown td:not(:first-child) { text-align: right; }
 </style>
