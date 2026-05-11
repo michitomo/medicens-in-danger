@@ -1,0 +1,233 @@
+---
+import Base from "../layouts/Base.astro";
+
+// Pull stats at build time for display on the landing page
+import stats from "../../public/data/stats.json";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<Base>
+  <h1>この薬、大丈夫？</h1>
+  <p>
+    薬品名（商品名・一般名・YJコード）を入れると、その薬が
+    <strong>赤字薬品（不採算品再算定対象）</strong>かどうか、
+    <strong>安定確保医薬品</strong>に指定されているかなどがわかります。
+  </p>
+
+  <div class="search">
+    <input
+      id="q"
+      type="search"
+      placeholder="例: ケイツーシロップ / セファゾリン / カロナール"
+      autofocus
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <div class="hints">
+      <span>話題:</span>
+      <button type="button" data-q="ケイツー">ケイツーシロップ</button>
+      <button type="button" data-q="セファゾリン">セファゾリン</button>
+      <button type="button" data-q="カロナール">カロナール</button>
+      <button type="button" data-q="バンコマイシン">バンコマイシン</button>
+    </div>
+  </div>
+
+  <div id="status" class="status">インデックスを読み込み中…</div>
+  <table id="results" hidden>
+    <thead>
+      <tr>
+        <th>商品名</th>
+        <th>一般名</th>
+        <th>剤形</th>
+        <th>フラグ</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <h2>このサイトに収載されている件数</h2>
+  <ul class="counts">
+    <li><strong>{stats.yakka_total.toLocaleString()}</strong> 品目（薬価基準収載品目リスト）</li>
+    <li>うち <strong>{(stats.flag_totals.futasaisan_r6 ?? 0).toLocaleString()}</strong> 品目が<em>令和6年度 不採算品再算定</em>の対象</li>
+    <li>うち <strong>{(stats.flag_totals.futasaisan_r7 ?? 0).toLocaleString()}</strong> 品目が<em>令和7年度 不採算品再算定</em>の対象</li>
+    <li>うち <strong>{(stats.flag_totals.kisoteki_r7 ?? 0).toLocaleString()}</strong> 品目が<em>令和7年度 基礎的医薬品</em>の対象</li>
+    <li>うち <strong>{(stats.flag_totals.saitei_yakka_r7 ?? 0).toLocaleString()}</strong> 品目が<em>令和7年度 最低薬価品目</em>（剤形別の薬価下限）</li>
+    <li>うち <strong>{(stats.flag_totals.keizai_anpo ?? 0).toLocaleString()}</strong> 品目が<em>経済安保 特定重要物資</em>（抗菌性物質製剤の対象成分）</li>
+    <li>うち <strong>{(stats.flag_totals.antei_kakuho ?? 0).toLocaleString()}</strong> 品目が<em>安定確保医薬品（A/B/C いずれか）</em>の指定成分</li>
+    <li>うち <strong>{(stats.origin_totals?.with_origin_data ?? 0).toLocaleString()}</strong> 品目に<em>原薬製造国</em>のメーカー自主公開データあり (JGA 主要 5 社カバー)</li>
+  </ul>
+
+  {stats.origin_country_totals && Object.keys(stats.origin_country_totals).length > 0 && (
+    <>
+      <h2>原薬製造国の分布（開示済 5 社・延べ件数）</h2>
+      <ul class="countries">
+        {Object.entries(stats.origin_country_totals).slice(0, 10).map(([iso, n]) => (
+          <li>
+            <span class={`flag flag-origin-${iso}`}>{iso}</span>
+            <strong>{(n as number).toLocaleString()}</strong>件
+          </li>
+        ))}
+      </ul>
+      <p class="muted">注: 先発品・JGA 未参加メーカーの原薬国は原則開示義務がなく取得困難です。
+      この分布は開示済 5 社（沢井・高田・鶴原・全星・キョーリン）の合計であり、日本市場全体の依存度を表すものではありません。</p>
+    </>
+  )}
+
+  <p class="muted">最終更新: {stats.generated_at}</p>
+</Base>
+
+<style>
+  .search {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1.5rem 0 1rem;
+  }
+  .search input {
+    padding: 0.8rem 1rem;
+    font-size: 1.05rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: white;
+    outline-color: var(--info);
+  }
+  .hints {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .hints button {
+    margin-right: 0.4rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: white;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+  .hints button:hover { border-color: var(--info); color: var(--info); }
+  .status { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9rem;
+    vertical-align: top;
+  }
+  th { background: #f9fafb; font-weight: 600; color: #374151; }
+  tr:last-child td { border-bottom: none; }
+  td a { text-decoration: none; }
+  td a:hover { text-decoration: underline; }
+  ul.counts { padding-left: 1.2rem; }
+  ul.counts li { margin: 0.25rem 0; }
+  ul.countries { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  ul.countries li { display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+  .flag-origin-JP { background: #dcfce7; color: #166534; }
+  .flag-origin-CN { background: #fecaca; color: #991b1b; }
+  .flag-origin-IN { background: #fed7aa; color: #9a3412; }
+  .flag-origin-KR { background: #e0e7ff; color: #3730a3; }
+  .flag-origin-IT, .flag-origin-ES, .flag-origin-FR, .flag-origin-DE,
+  .flag-origin-GB, .flag-origin-NL, .flag-origin-CH, .flag-origin-IE,
+  .flag-origin-AT, .flag-origin-HU, .flag-origin-PL, .flag-origin-CZ,
+  .flag-origin-PT, .flag-origin-GR, .flag-origin-RO, .flag-origin-HR,
+  .flag-origin-TW, .flag-origin-IL { background: #dbeafe; color: #1e40af; }
+  .flag-origin-US, .flag-origin-CA, .flag-origin-MX, .flag-origin-BR, .flag-origin-AR { background: #fef3c7; color: #92400e; }
+  .flag-anpo { background: #ede9fe; color: #5b21b6; }
+</style>
+
+<script>
+  const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+
+  type IndexRow = { y: string; b: string; g: string; f: string; fl: string; o: string[] };
+
+  const statusEl = document.getElementById("status")!;
+  const tableEl  = document.getElementById("results") as HTMLTableElement;
+  const rowsEl   = document.getElementById("rows")!;
+  const q        = document.getElementById("q") as HTMLInputElement;
+
+  let index: IndexRow[] = [];
+
+  async function load() {
+    const t0 = performance.now();
+    const r = await fetch(`${base}/data/index.json`);
+    index = await r.json();
+    const ms = Math.round(performance.now() - t0);
+    statusEl.textContent = `${index.length.toLocaleString()} 品目を読み込みました (${ms}ms)。検索ワードを入力してください。`;
+  }
+
+  function flagHTML(fl: string, origins: string[]): string {
+    const out: string[] = [];
+    if (fl[0] === "1") out.push('<span class="flag flag-on">不採算R6</span>');
+    if (fl[1] === "1") out.push('<span class="flag flag-on">不採算R7</span>');
+    if (fl[2] === "1") out.push('<span class="flag flag-on">基礎的</span>');
+    if (fl[3] === "1") out.push('<span class="flag flag-on">最低薬価</span>');
+    if (fl[4] === "1") out.push('<span class="flag flag-anpo">経済安保</span>');
+    const cat = fl[5];
+    if (cat === "A" || cat === "B" || cat === "C") {
+      out.push(`<span class="flag flag-${cat}">安定確保${cat}</span>`);
+    }
+    for (const iso of origins) {
+      out.push(`<span class="flag flag-origin-${iso}" title="原薬: ${iso}">${iso}</span>`);
+    }
+    return out.join("") || '<span class="flag flag-off">該当なし</span>';
+  }
+
+  function search(query: string) {
+    const Q = query.trim();
+    if (!Q) {
+      tableEl.hidden = true;
+      rowsEl.innerHTML = "";
+      return;
+    }
+    const lc = Q.toLowerCase();
+    const hits: IndexRow[] = [];
+    for (const r of index) {
+      if (
+        r.b.toLowerCase().includes(lc) ||
+        r.g.toLowerCase().includes(lc) ||
+        r.y.startsWith(Q)
+      ) {
+        hits.push(r);
+        if (hits.length >= 50) break;
+      }
+    }
+    rowsEl.innerHTML = hits.map(r => `
+      <tr>
+        <td><a href="${base}/drug/${r.y}/">${escapeHtml(r.b)}</a></td>
+        <td>${escapeHtml(r.g)}</td>
+        <td>${escapeHtml(r.f)}</td>
+        <td>${flagHTML(r.fl, r.o ?? [])}</td>
+      </tr>
+    `).join("");
+    tableEl.hidden = hits.length === 0;
+    statusEl.textContent = hits.length === 0
+      ? `「${Q}」に一致する品目はありません`
+      : `${hits.length}件（上限50件まで表示）`;
+  }
+
+  function escapeHtml(s: string): string {
+    return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
+  }
+
+  q.addEventListener("input", () => search(q.value));
+  document.querySelectorAll<HTMLButtonElement>(".hints button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      q.value = btn.dataset.q ?? "";
+      search(q.value);
+      q.focus();
+    });
+  });
+
+  load().catch(e => {
+    statusEl.textContent = "読み込みに失敗しました: " + e.message;
+  });
+</script>
