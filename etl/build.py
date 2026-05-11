@@ -27,6 +27,7 @@ from parse_flags import (
     parse_futasaisan_r7,
     parse_keizai_anpo,
     parse_kisoteki_r7,
+    parse_kyokyu_jokyo,
     parse_saitei_yakka_r7,
 )
 from parse_jga import parse_all as parse_jga_all
@@ -78,6 +79,11 @@ SOURCES: dict[str, dict[str, str]] = {
         "url": "https://www.jga.gr.jp/medical/information.html",
         "issued": "—",
     },
+    "kyokyu_jokyo": {
+        "label": "医療用医薬品供給状況報告（令和8年5月8日現在）",
+        "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html",
+        "issued": "2026-05",
+    },
 }
 
 
@@ -113,6 +119,10 @@ def build() -> None:
     print(f"   saitei_yakka R7: {len(saitei)}")
     print(f"   antei_kakuho   : {len(ak)}")
     print(f"   keizai_anpo    : {len(anpo)}")
+
+    print("→ Parsing 供給状況報告 ...")
+    kyokyu = parse_kyokyu_jokyo()
+    print(f"   kyokyu_jokyo shortage rows: {len(kyokyu)}")
 
     print("→ Parsing JGA member-company API origin tables ...")
     jga = parse_jga_all()
@@ -150,6 +160,9 @@ def build() -> None:
         "saitei_yakka_r7": False,
         "antei_kakuho": None,  # one of "A"/"B"/"C"/None
         "keizai_anpo": None,   # {designation_no, designated_at, authorized_companies} | None
+        "supply_status": None, # "limited" | "stopped" | None
+        "supply_reason": None,
+        "supply_resolution": None,
     })
     # YJ-indexed API origin accumulator. Each entry can list multiple
     # disclosing-company records (one drug per manufacturer).
@@ -246,6 +259,28 @@ def build() -> None:
             if cur is None or cat_rank.get(r["category"], 99) < cat_rank.get(cur, 99):
                 drug_flags[hit["yj_code"]]["antei_kakuho"] = r["category"]
 
+    # ───── Join 供給状況 to yakka (direct YJ join) ─────────────────
+    # The MHLW Excel carries YJ codes, so we can match without fuzzy logic.
+    # Priority rule: "stopped" > "limited" — if a drug appears multiple times
+    # (e.g., two manufacturers with different statuses), keep the worse one.
+    yakka_yj_set: set[str] = {row["yj_code"] for row in yakka}
+    _supply_rank = {"stopped": 2, "limited": 1}
+    kyokyu_unmatched: list[dict] = []
+    for r in kyokyu:
+        yj = r["yj_code"]
+        if yj not in yakka_yj_set:
+            # The Excel includes 薬価未収載品; just count them
+            kyokyu_unmatched.append(r)
+            match_stats["kyokyu_unmatched"] += 1
+            continue
+        cur = drug_flags[yj]["supply_status"]
+        new = r["supply_status"]
+        if cur is None or _supply_rank.get(new, 0) > _supply_rank.get(cur, 0):
+            drug_flags[yj]["supply_status"] = new
+            drug_flags[yj]["supply_reason"] = r["reason"]
+            drug_flags[yj]["supply_resolution"] = r["resolution"]
+        match_stats["kyokyu_matched"] += 1
+
     # ───── Join JGA records to yakka ───────────────────────────────
     jga_unmatched: list[dict] = []
     for r in jga:
@@ -287,6 +322,9 @@ def build() -> None:
                 "saitei_yakka_r7":  flags.get("saitei_yakka_r7", False),
                 "antei_kakuho":     flags.get("antei_kakuho"),
                 "keizai_anpo":      flags.get("keizai_anpo"),
+                "supply_status":    flags.get("supply_status"),
+                "supply_reason":    flags.get("supply_reason"),
+                "supply_resolution": flags.get("supply_resolution"),
             },
             "api_origin": origins,
         })
@@ -308,6 +346,9 @@ def build() -> None:
             # Top-level ISO codes for origin (sorted, unique) — for quick
             # display & filtering. Empty when we have no disclosure.
             "o": sorted({c for o in d.get("api_origin", []) for c in o["country_iso"]}),
+            # Supply status shorthand: "L"=limited, "S"=stopped, absent=normal
+            **( {"ss": d["flags"]["supply_status"][0].upper()}
+                if d["flags"].get("supply_status") else {} ),
         }
         for d in drugs_out
     ]
@@ -328,6 +369,8 @@ def build() -> None:
                 flag_totals[k] += 1
             elif k == "keizai_anpo" and v:
                 flag_totals[k] += 1
+            elif k == "supply_status" and v:
+                flag_totals[f"supply_{v}"] += 1
         if d.get("api_origin"):
             origin_totals["with_origin_data"] += 1
             # Per-drug country flags (collapsed across disclosing companies)
@@ -351,6 +394,7 @@ def build() -> None:
             "kisoteki_r7":   len(kis),
             "antei_kakuho":  len(ak),
             "jga":           len(jga),
+            "kyokyu_jokyo":  len(kyokyu),
         },
         "flag_totals": dict(flag_totals),
         "origin_totals": dict(origin_totals),
@@ -363,6 +407,7 @@ def build() -> None:
         encoding="utf-8",
     )
     unmatched["jga"] = jga_unmatched
+    unmatched["kyokyu_jokyo"] = kyokyu_unmatched
     (DIST / "unmatched.json").write_text(
         json.dumps(unmatched, ensure_ascii=False, indent=2),
         encoding="utf-8",
@@ -387,14 +432,16 @@ def build() -> None:
 
 def _flag_summary(flags: dict) -> str:
     """Tiny string summary of flags, packed into the search index.
-    Layout: 6 chars total.
+    Layout: 7 chars total.
       [0] futa_r6  (0/1)
       [1] futa_r7  (0/1)
       [2] kisoteki (0/1)
       [3] saitei_yakka (0/1)
       [4] keizai_anpo  (0/1)
       [5] antei_kakuho A/B/C/-
+      [6] supply_status L/S/-  (Limited/Stopped/normal)
     """
+    ss = flags.get("supply_status")
     return "".join([
         "1" if flags.get("futasaisan_r6")   else "0",
         "1" if flags.get("futasaisan_r7")   else "0",
@@ -402,6 +449,7 @@ def _flag_summary(flags: dict) -> str:
         "1" if flags.get("saitei_yakka_r7") else "0",
         "1" if flags.get("keizai_anpo")     else "0",
         flags.get("antei_kakuho") or "-",
+        ss[0].upper() if ss else "-",
     ])
 
 

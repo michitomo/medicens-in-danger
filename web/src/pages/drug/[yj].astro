@@ -29,6 +29,16 @@ const akDesc: Record<string, string> = {
 };
 
 const anpo = drug.flags.keizai_anpo;
+
+const supply = drug.flags.supply_status as "limited" | "stopped" | null | undefined;
+const supplyLabel: Record<string, string> = {
+  limited: "限定出荷",
+  stopped: "供給停止",
+};
+const supplyColor: Record<string, string> = {
+  limited: "flag-supply-limited",
+  stopped: "flag-supply-stopped",
+};
 ---
 <Base title={`${drug.brand_name} — この薬、大丈夫？`}>
   <p><a href={`${base}/`}>← 検索に戻る</a></p>
@@ -43,6 +53,21 @@ const anpo = drug.flags.keizai_anpo;
     <dt>薬価</dt><dd>{drug.nhi_price ? `¥${drug.nhi_price.toLocaleString()}` : "—"}</dd>
     <dt>先発/後発</dt><dd>{drug.is_innovator ? "先発品" : drug.is_generic_bonus ? "後発品 (加算対象)" : "—"}</dd>
   </dl>
+
+  {supply && (
+    <div class={`supply-banner supply-banner-${supply}`}>
+      <strong>⚠ {supplyLabel[supply]}</strong>
+      {drug.flags.supply_reason && (
+        <span> — 理由: {drug.flags.supply_reason}</span>
+      )}
+      {drug.flags.supply_resolution && (
+        <span class="supply-resolution"> 解消見込み: {drug.flags.supply_resolution}</span>
+      )}
+      <a class="cite" href={sources.kyokyu_jokyo.url} target="_blank" rel="noopener">
+        出典: {sources.kyokyu_jokyo.label}
+      </a>
+    </div>
+  )}
 
   <h2>経済的・制度的ステータス</h2>
   <ul class="flags">
@@ -189,4 +214,21 @@ const anpo = drug.flags.keizai_anpo;
   .origin-US, .origin-CA, .origin-MX, .origin-BR, .origin-AR { background: #fef3c7; color: #92400e; }
   ul.sources { font-size: 0.85rem; }
   .disclaimer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .supply-banner {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin: 1rem 0;
+    border-left: 4px solid;
+  }
+  .supply-banner-limited {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .supply-banner-stopped {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+  }
+  .supply-resolution { margin-left: 0.75rem; }
 </style>

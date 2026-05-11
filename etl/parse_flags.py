@@ -252,6 +252,58 @@ def parse_antei_kakuho() -> list[dict]:
     return out
 
 
+# ─────────────────────────────────────────────────────────────────────
+# 医療用医薬品供給状況報告 (月次 Excel)
+# Sheet '供給状況一覧表'  cols (0-indexed):
+#   [4]  ⑤YJコード
+#   [5]  ⑥品名
+#   [6]  ⑦製造販売業者名
+#   [11] ⑫出荷対応の状況  ("①通常出荷" | "②限定出荷（自社の事情）" | "③限定出荷（他社品の影響）" | "④限定出荷（その他）" | "⑤供給停止")
+#   [13] ⑭限定出荷/供給停止の理由
+#   [14] ⑮解除・解消見込み
+#
+# Returns one record per row; status mapped to "limited" | "stopped".
+# Rows with "①通常出荷" are excluded — only shortage rows are returned.
+# ─────────────────────────────────────────────────────────────────────
+_SUPPLY_STATUS_MAP: dict[str, str] = {
+    "②限定出荷（自社の事情）":   "limited",
+    "③限定出荷（他社品の影響）": "limited",
+    "④限定出荷（その他）":      "limited",
+    "⑤供給停止":               "stopped",
+}
+
+
+def parse_kyokyu_jokyo() -> list[dict]:
+    path = RAW / "kyokyu_jokyo.xlsx"
+    wb = load_workbook(path, read_only=True, data_only=True)
+    try:
+        ws = wb.active
+        out: list[dict] = []
+        for i, row in enumerate(ws.iter_rows(values_only=True)):
+            if i < 2:
+                continue  # title + header
+            if not row[4]:
+                continue  # YJコードなし（薬価未収載品等）
+            # Do NOT apply nfkc to the status cell — NFKC converts circled
+            # digits (①②…) to plain ASCII digits and breaks map lookups.
+            status_raw = str(row[11]).strip() if row[11] else ""
+            status = _SUPPLY_STATUS_MAP.get(status_raw)
+            if status is None:
+                continue  # 通常出荷 or 未記載はスキップ
+            out.append({
+                "yj_code":    nfkc(row[4]),
+                "brand_name": nfkc(row[5]) if row[5] else "",
+                "company":    nfkc(row[6]) if row[6] else "",
+                "supply_status": status,
+                "supply_status_raw": status_raw,
+                "reason":     nfkc(row[13]) if row[13] else "",
+                "resolution": nfkc(row[14]) if row[14] else "",
+            })
+        return out
+    finally:
+        wb.close()
+
+
 if __name__ == "__main__":
     r6 = parse_futasaisan_r6()
     r7 = parse_futasaisan_r7()
@@ -259,12 +311,14 @@ if __name__ == "__main__":
     saitei = parse_saitei_yakka_r7()
     ak = parse_antei_kakuho()
     anpo = parse_keizai_anpo()
+    kyokyu = parse_kyokyu_jokyo()
     print(f"futasaisan R6   : {len(r6)} rows; sample: {r6[0] if r6 else None}")
     print(f"futasaisan R7   : {len(r7)} rows; sample: {r7[0] if r7 else None}")
     print(f"kisoteki   R7   : {len(kis)} rows; sample: {kis[0] if kis else None}")
     print(f"saitei_yakka R7 : {len(saitei)} rows; sample: {saitei[0] if saitei else None}")
     print(f"antei_kakuho    : {len(ak)} rows; sample: {ak[0] if ak else None}")
     print(f"keizai_anpo     : {len(anpo)} rows; sample: {anpo[0] if anpo else None}")
+    print(f"kyokyu_jokyo    : {len(kyokyu)} rows; sample: {kyokyu[0] if kyokyu else None}")
     # Category breakdown
     from collections import Counter
     print(f"  AK by category: {Counter(r['category'] for r in ak)}")
