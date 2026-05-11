@@ -1,0 +1,23 @@
+# Build outputs
+web/dist/
+web/.astro/
+web/node_modules/
+
+# ETL artifacts (regenerated on CI)
+data/raw/
+data/raw/*.txt
+data/dist/
+
+# Generated frontend data (committed only via CI artifact, not in repo)
+web/public/data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/

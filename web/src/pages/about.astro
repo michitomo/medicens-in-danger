@@ -1,0 +1,71 @@
+---
+import Base from "../layouts/Base.astro";
+import stats from "../../public/data/stats.json";
+
+const sources = (stats as any).sources as Record<string, { label: string; url: string; issued: string }>;
+---
+<Base title="このサイトについて — この薬、大丈夫？">
+  <h1>このサイトについて</h1>
+
+  <p>
+    新生児に処方されるK2シロップが「製薬利権だ！」とトレンドになり、
+    その後「いや大赤字の薬だぞ」と訂正される流れがSNSで起きました。
+  </p>
+  <p>
+    実際、厚生労働省は薬価改定の都度「<strong>不採算品再算定 対象品目リスト</strong>」を
+    公開しており、製薬会社が「赤字すぎて続けられない」と訴えた薬を救済する制度があります。
+    また「<strong>安定確保医薬品</strong>」リストも公開されており、供給途絶リスクが高く
+    社会的に重要な薬を国が指定しています。
+  </p>
+  <p>
+    ところがこれらのリストは PDF/Excel で散在し、突合するのは手作業では困難。
+    本サイトはそれらのオープンデータを横断検索可能にしたものです。
+  </p>
+
+  <h2>このサイトでできること</h2>
+  <ul>
+    <li>商品名・一般名・YJコードで医薬品を検索</li>
+    <li>その薬が <strong>不採算品再算定（赤字救済）</strong> 対象かどうか確認（R6/R7）</li>
+    <li>その薬が <strong>基礎的医薬品</strong> として薬価を維持されているか確認</li>
+    <li>その薬の成分が <strong>安定確保医薬品 カテゴリA/B/C</strong> に該当するか確認</li>
+  </ul>
+
+  <h2>今は対応していないこと（次回更新の予定）</h2>
+  <ul>
+    <li><strong>原薬の原産国</strong>：JGA加盟28社の自主公開データを順次取り込みます。先発品については原則開示義務がなく取得困難です。</li>
+    <li>最低薬価品目、経済安全保障特定重要物資（抗菌薬等）の指定状況</li>
+    <li>供給状況（限定出荷／供給停止）情報</li>
+  </ul>
+
+  <h2>データ出典</h2>
+  <ul class="sources">
+    {Object.values(sources).map(s => (
+      <li>
+        <a href={s.url} target="_blank" rel="noopener">{s.label}</a>
+        <span class="muted"> ({s.issued})</span>
+      </li>
+    ))}
+  </ul>
+
+  <h2>ライセンス・免責</h2>
+  <p>
+    本サイトのデータは厚生労働省サイトの公開資料を機械的に処理したものです。
+    厚労省サイトは <a href="https://www.mhlw.go.jp/chosakuken/index.html" target="_blank" rel="noopener">政府標準利用規約 2.0</a>（CC-BY 4.0 互換）に基づき再利用可能で、本サイトはこの規約に従い出典を明示しています。
+  </p>
+  <p>
+    マッチング処理（商品名・規格・会社名で薬価リストと突合）は完全ではなく、フラグの取りこぼしや誤マッチがあり得ます。
+    本サイトは<strong>医療判断に用いず</strong>、必ず一次出典をご確認ください。
+  </p>
+
+  <h2>ソースコード</h2>
+  <p>
+    <a href="https://github.com/michitomo/medicens-in-danger" target="_blank" rel="noopener">github.com/michitomo/medicens-in-danger</a>
+  </p>
+
+  <p class="muted">最終更新: {stats.generated_at}</p>
+</Base>
+
+<style>
+  ul.sources { font-size: 0.9rem; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+</style>

@@ -1,0 +1,280 @@
+"""Build the final dataset: join 薬価リスト ⇔ 各フラグリスト, then emit static JSON.
+
+Output (web/public/data/):
+  drugs.json      — array of drug records (one per YJ code) with flags
+  index.json      — small search index (yj/brand/generic + kana) for client search
+  stats.json      — counts of flags, unmatched rows, source metadata
+  unmatched.json  — flag rows that did not match any drug (for QA)
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+import unicodedata
+from collections import Counter, defaultdict
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+from normalize import nfkc, normalize_generic, normalize_generic_loose, normalize_strength
+from parse_yakka import parse_all as parse_yakka_all
+from parse_flags import (
+    parse_antei_kakuho,
+    parse_futasaisan_r6,
+    parse_futasaisan_r7,
+    parse_kisoteki_r7,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "web" / "public" / "data"
+
+# ─────────────────────────────────────────────────────────────────────
+# Source documents — single source of truth for citations shown on the UI
+# ─────────────────────────────────────────────────────────────────────
+SOURCES: dict[str, dict[str, str]] = {
+    "futasaisan_r6": {
+        "label": "令和6年度 不採算品再算定 対象品目 別添5",
+        "url": "https://www.mhlw.go.jp/content/12404000/001218699.pdf",
+        "issued": "2024-04",
+    },
+    "futasaisan_r7": {
+        "label": "令和7年度 不採算品再算定 対象品目 別添2",
+        "url": "https://www.mhlw.go.jp/content/12404000/001429317.xlsx",
+        "issued": "2025-04",
+    },
+    "kisoteki_r7": {
+        "label": "令和7年度 基礎的医薬品 対象品目 別添1",
+        "url": "https://www.mhlw.go.jp/content/12404000/001429314.xlsx",
+        "issued": "2025-04",
+    },
+    "antei_kakuho": {
+        "label": "安定確保医薬品 リスト (R3.10.1 修正版・506成分)",
+        "url": "https://www.mhlw.go.jp/content/10807000/000785498.pdf",
+        "issued": "2021-10",
+    },
+    "yakka": {
+        "label": "薬価基準収載品目リスト (令和8年3月18日適用)",
+        "url": "https://www.mhlw.go.jp/topics/2025/04/tp20250401-01.html",
+        "issued": "2026-03",
+    },
+}
+
+
+def _key(dosage_form: str, brand: str, strength: str, company: str) -> tuple:
+    """Join key: NFKC + drop commas in strength."""
+    return (
+        nfkc(dosage_form),
+        nfkc(brand),
+        normalize_strength(strength),
+        nfkc(company),
+    )
+
+
+def _key_no_company(dosage_form: str, brand: str, strength: str) -> tuple:
+    return (nfkc(dosage_form), nfkc(brand), normalize_strength(strength))
+
+
+def build() -> None:
+    print("→ Parsing 薬価基準リスト ...")
+    yakka = parse_yakka_all()
+    print(f"   yakka rows: {len(yakka)}")
+
+    print("→ Parsing flag lists ...")
+    f_r6 = parse_futasaisan_r6()
+    f_r7 = parse_futasaisan_r7()
+    kis = parse_kisoteki_r7()
+    ak = parse_antei_kakuho()
+    print(f"   futasaisan R6: {len(f_r6)}")
+    print(f"   futasaisan R7: {len(f_r7)}")
+    print(f"   kisoteki   R7: {len(kis)}")
+    print(f"   antei_kakuho : {len(ak)}")
+
+    # ───── Build join indices on the yakka side ────────────────────
+    by_full: dict[tuple, list[dict]] = defaultdict(list)
+    by_no_company: dict[tuple, list[dict]] = defaultdict(list)
+    by_generic_form: dict[tuple, list[dict]] = defaultdict(list)
+    by_generic_strength_form: dict[tuple, list[dict]] = defaultdict(list)
+    by_generic_loose_form: dict[tuple, list[dict]] = defaultdict(list)
+    for row in yakka:
+        by_full[_key(row["dosage_form"], row["brand_name"], row["strength"], row["company"])].append(row)
+        by_no_company[_key_no_company(row["dosage_form"], row["brand_name"], row["strength"])].append(row)
+        by_generic_form[(row["dosage_form"], normalize_generic(row["generic_name"]))].append(row)
+        by_generic_strength_form[(
+            row["dosage_form"],
+            normalize_generic(row["generic_name"]),
+            normalize_strength(row["strength"]),
+        )].append(row)
+        by_generic_loose_form[(row["dosage_form"], normalize_generic_loose(row["generic_name"]))].append(row)
+
+    # YJ-indexed flag accumulator
+    drug_flags: dict[str, dict[str, Any]] = defaultdict(lambda: {
+        "futasaisan_r6": False,
+        "futasaisan_r7": False,
+        "kisoteki_r7": False,
+        "kisoteki_subkubun": None,
+        "antei_kakuho": None,  # one of "A"/"B"/"C"/None
+    })
+    unmatched: dict[str, list[dict]] = defaultdict(list)
+    match_stats = Counter()
+
+    def attach_flag_by_brand(flag_rows: list[dict], flag_name: str,
+                             extra_field: str | None = None,
+                             extra_value_key: str | None = None) -> None:
+        for r in flag_rows:
+            k = _key(r["dosage_form"], r["brand_name"], r["strength"], r["company"])
+            hits = by_full.get(k, [])
+            if not hits:
+                # Fallback 1: drop company (handles 統一名収載 with empty company on yakka side)
+                k2 = _key_no_company(r["dosage_form"], r["brand_name"], r["strength"])
+                hits = by_no_company.get(k2, [])
+                if hits:
+                    match_stats[f"{flag_name}_match_no_company"] += 1
+            if not hits:
+                # Fallback 2: 販売名↔統一名 mismatch — match by generic+strength
+                k3 = (
+                    r["dosage_form"],
+                    normalize_generic(r.get("generic_name", "")),
+                    normalize_strength(r["strength"]),
+                )
+                hits = by_generic_strength_form.get(k3, [])
+                if hits:
+                    match_stats[f"{flag_name}_match_by_generic"] += 1
+            if not hits:
+                unmatched[flag_name].append(r)
+                match_stats[f"{flag_name}_unmatched"] += 1
+                continue
+            match_stats[f"{flag_name}_matched"] += 1
+            for hit in hits:
+                drug_flags[hit["yj_code"]][flag_name] = True
+                if extra_field and extra_value_key:
+                    drug_flags[hit["yj_code"]][extra_field] = r.get(extra_value_key)
+
+    attach_flag_by_brand(f_r6, "futasaisan_r6")
+    attach_flag_by_brand(f_r7, "futasaisan_r7")
+    attach_flag_by_brand(kis, "kisoteki_r7",
+                         extra_field="kisoteki_subkubun",
+                         extra_value_key="kisoteki_subkubun")
+
+    # Antei kakuho: match by (dosage_form, normalized_generic) — affects every
+    # YJ in that group regardless of manufacturer. Falls back to a loose
+    # normalizer that strips common salt/hydrate suffixes.
+    cat_rank = {"A": 1, "B": 2, "C": 3}
+    for r in ak:
+        hits = by_generic_form.get((r["dosage_form"], r["generic_name_normalized"]), [])
+        if not hits:
+            hits = by_generic_loose_form.get(
+                (r["dosage_form"], normalize_generic_loose(r["generic_name"])),
+                [],
+            )
+            if hits:
+                match_stats["antei_kakuho_match_loose"] += 1
+        if not hits:
+            unmatched["antei_kakuho"].append(r)
+            match_stats["antei_kakuho_unmatched"] += 1
+            continue
+        else:
+            match_stats["antei_kakuho_matched"] += 1
+        for hit in hits:
+            cur = drug_flags[hit["yj_code"]]["antei_kakuho"]
+            if cur is None or cat_rank.get(r["category"], 99) < cat_rank.get(cur, 99):
+                drug_flags[hit["yj_code"]]["antei_kakuho"] = r["category"]
+
+    # ───── Emit drugs.json (yakka + flags) ─────────────────────────
+    drugs_out: list[dict] = []
+    for row in yakka:
+        flags = drug_flags.get(row["yj_code"], {})
+        drugs_out.append({
+            **row,
+            "flags": {
+                "futasaisan_r6": flags.get("futasaisan_r6", False),
+                "futasaisan_r7": flags.get("futasaisan_r7", False),
+                "kisoteki_r7":   flags.get("kisoteki_r7",   False),
+                "kisoteki_subkubun": flags.get("kisoteki_subkubun"),
+                "antei_kakuho":  flags.get("antei_kakuho"),
+            },
+        })
+
+    DIST.mkdir(parents=True, exist_ok=True)
+    (DIST / "drugs.json").write_text(
+        json.dumps(drugs_out, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+    # ───── Compact search index ────────────────────────────────────
+    index = [
+        {
+            "y": d["yj_code"],
+            "b": d["brand_name"],
+            "g": d["generic_name"],
+            "f": d["dosage_form"],
+            "fl": _flag_summary(d["flags"]),
+        }
+        for d in drugs_out
+    ]
+    (DIST / "index.json").write_text(
+        json.dumps(index, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+    # ───── Stats and unmatched (for QA) ────────────────────────────
+    flag_totals = Counter()
+    for d in drugs_out:
+        for k, v in d["flags"].items():
+            if v in (True,) or (k == "antei_kakuho" and v):
+                flag_totals[k] += 1
+    stats = {
+        "generated_at": date.today().isoformat(),
+        "yakka_total": len(drugs_out),
+        "source_row_counts": {
+            "futasaisan_r6": len(f_r6),
+            "futasaisan_r7": len(f_r7),
+            "kisoteki_r7":   len(kis),
+            "antei_kakuho":  len(ak),
+        },
+        "flag_totals": dict(flag_totals),
+        "match_stats": dict(match_stats),
+        "sources": SOURCES,
+    }
+    (DIST / "stats.json").write_text(
+        json.dumps(stats, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    (DIST / "unmatched.json").write_text(
+        json.dumps(unmatched, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    # ───── Report ──────────────────────────────────────────────────
+    print()
+    print("=" * 60)
+    print(f"OUTPUT → {DIST}")
+    print(f"  drugs.json   {(DIST / 'drugs.json').stat().st_size:,} bytes")
+    print(f"  index.json   {(DIST / 'index.json').stat().st_size:,} bytes")
+    print(f"  stats.json   {(DIST / 'stats.json').stat().st_size:,} bytes")
+    print()
+    print("Flag totals (drugs):")
+    for k, v in flag_totals.items():
+        print(f"  {k:<20} {v}")
+    print()
+    print("Match stats (source rows):")
+    for k, v in sorted(match_stats.items()):
+        print(f"  {k:<35} {v}")
+
+
+def _flag_summary(flags: dict) -> str:
+    """Tiny string summary of flags, packed into the search index.
+    Layout: 'XYZK' where each char is 0/1 for futa_r6/futa_r7/kisoteki, plus
+    antei category A/B/C/-."""
+    return "".join([
+        "1" if flags.get("futasaisan_r6") else "0",
+        "1" if flags.get("futasaisan_r7") else "0",
+        "1" if flags.get("kisoteki_r7")   else "0",
+        flags.get("antei_kakuho") or "-",
+    ])
+
+
+if __name__ == "__main__":
+    build()

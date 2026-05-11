@@ -1,0 +1,126 @@
+---
+import Base from "../../layouts/Base.astro";
+import drugs from "../../../public/data/drugs.json";
+import stats from "../../../public/data/stats.json";
+
+export async function getStaticPaths() {
+  const all = (await import("../../../public/data/drugs.json")).default as any[];
+  return all.map(d => ({ params: { yj: d.yj_code }, props: { drug: d } }));
+}
+
+const { drug } = Astro.props as any;
+const sources = (stats as any).sources as Record<string, { label: string; url: string; issued: string }>;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const flagItems = [
+  { key: "futasaisan_r6", active: drug.flags.futasaisan_r6, label: "令和6年度 不採算品再算定 対象", src: "futasaisan_r6" },
+  { key: "futasaisan_r7", active: drug.flags.futasaisan_r7, label: "令和7年度 不採算品再算定 対象", src: "futasaisan_r7" },
+  { key: "kisoteki_r7",   active: drug.flags.kisoteki_r7,   label: "令和7年度 基礎的医薬品 対象", src: "kisoteki_r7", extra: drug.flags.kisoteki_subkubun },
+];
+
+const ak = drug.flags.antei_kakuho;
+const akColor = ak === "A" ? "flag-A" : ak === "B" ? "flag-B" : ak === "C" ? "flag-C" : "flag-off";
+
+const akDesc: Record<string, string> = {
+  A: "最も優先して取組を行う安定確保医薬品。供給途絶リスクが顕在化した際に最優先で対応される。",
+  B: "優先して取組を行う安定確保医薬品。",
+  C: "安定確保医薬品。日本市場での安定供給に配慮が必要と認定された成分。",
+};
+---
+<Base title={`${drug.brand_name} — この薬、大丈夫？`}>
+  <p><a href={`${base}/`}>← 検索に戻る</a></p>
+
+  <h1>{drug.brand_name}</h1>
+  <dl class="meta">
+    <dt>一般名</dt><dd>{drug.generic_name}</dd>
+    <dt>剤形</dt><dd>{drug.dosage_form}</dd>
+    <dt>規格</dt><dd>{drug.strength}</dd>
+    <dt>製造販売業者</dt><dd>{drug.company || "(統一名収載 等)"}</dd>
+    <dt>YJコード</dt><dd><code>{drug.yj_code}</code></dd>
+    <dt>薬価</dt><dd>{drug.nhi_price ? `¥${drug.nhi_price.toLocaleString()}` : "—"}</dd>
+    <dt>先発/後発</dt><dd>{drug.is_innovator ? "先発品" : drug.is_generic_bonus ? "後発品 (加算対象)" : "—"}</dd>
+  </dl>
+
+  <h2>経済的・制度的ステータス</h2>
+  <ul class="flags">
+    {flagItems.map(f => (
+      <li>
+        <span class={`flag ${f.active ? "flag-on" : "flag-off"}`}>
+          {f.active ? "●" : "○"} {f.label}
+        </span>
+        {f.active && f.extra && <span class="extra">区分: {f.extra}</span>}
+        {f.active && (
+          <a class="cite" href={sources[f.src].url} target="_blank" rel="noopener">
+            出典: {sources[f.src].label}
+          </a>
+        )}
+      </li>
+    ))}
+    <li>
+      <span class={`flag ${ak ? akColor : "flag-off"}`}>
+        {ak ? `● 安定確保医薬品 カテゴリ${ak}` : "○ 安定確保医薬品 非該当"}
+      </span>
+      {ak && <span class="desc">{akDesc[ak]}</span>}
+      {ak && (
+        <a class="cite" href={sources.antei_kakuho.url} target="_blank" rel="noopener">
+          出典: {sources.antei_kakuho.label}
+        </a>
+      )}
+    </li>
+  </ul>
+
+  <h2>原薬の原産国</h2>
+  <p class="origin-unknown">
+    {drug.is_innovator
+      ? "⚠️ 先発品のため、原薬製造国は原則として一般公開されていません（営業秘密扱い）。"
+      : "ℹ️ 当サイトはまだ JGA（日本ジェネリック製薬協会）会員各社の自主公開データを取り込んでいません。次回更新で順次対応します。"}
+  </p>
+  <p class="muted">
+    参考: <a href="https://www.jga.gr.jp/medical/information.html" target="_blank" rel="noopener">JGA 原薬製造国情報の自主的な公開の状況</a>
+  </p>
+
+  <h2>出典</h2>
+  <ul class="sources">
+    {Object.values(sources).map(s => (
+      <li>
+        <a href={s.url} target="_blank" rel="noopener">{s.label}</a>
+        <span class="muted"> ({s.issued})</span>
+      </li>
+    ))}
+  </ul>
+
+  <p class="muted disclaimer">
+    本ページは厚労省のオープンデータ（政府標準利用規約 2.0）を機械的に処理して生成されています。
+    マッチング処理に伴うフラグの取りこぼし可能性があります。医療判断には用いず、一次出典を必ずご確認ください。
+  </p>
+</Base>
+
+<style>
+  dl.meta {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+    margin: 1rem 0;
+  }
+  dl.meta dt { color: var(--muted); font-size: 0.9rem; }
+  dl.meta dd { margin: 0; font-size: 0.95rem; }
+  ul.flags { list-style: none; padding: 0; }
+  ul.flags li {
+    margin: 0.5rem 0;
+    padding: 0.5rem 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  ul.flags li:last-child { border-bottom: none; }
+  .extra { margin-left: 0.5rem; color: var(--muted); font-size: 0.85rem; }
+  .desc { margin-left: 0.5rem; color: var(--muted); font-size: 0.85rem; display: block; margin-top: 0.25rem; }
+  .cite { display: block; margin-top: 0.25rem; font-size: 0.8rem; }
+  .origin-unknown {
+    padding: 0.75rem 1rem;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    color: #92400e;
+  }
+  ul.sources { font-size: 0.85rem; }
+  .disclaimer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+</style>
