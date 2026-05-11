@@ -55,6 +55,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <li>うち <strong>{(stats.flag_totals.keizai_anpo ?? 0).toLocaleString()}</strong> 品目が<em>経済安保 特定重要物資</em>（抗菌性物質製剤の対象成分）</li>
     <li>うち <strong>{(stats.flag_totals.antei_kakuho ?? 0).toLocaleString()}</strong> 品目が<em>安定確保医薬品（A/B/C いずれか）</em>の指定成分</li>
     <li>うち <strong>{(stats.origin_totals?.with_origin_data ?? 0).toLocaleString()}</strong> 品目に<em>原薬製造国</em>のメーカー自主公開データあり (JGA 主要 5 社カバー)</li>
+    {((stats.flag_totals as any).supply_limited ?? 0) + ((stats.flag_totals as any).supply_stopped ?? 0) > 0 && (
+      <>
+        <li>うち <strong>{((stats.flag_totals as any).supply_limited ?? 0).toLocaleString()}</strong> 品目が<em>限定出荷</em>（厚労省 供給状況報告）</li>
+        <li>うち <strong>{((stats.flag_totals as any).supply_stopped ?? 0).toLocaleString()}</strong> 品目が<em>供給停止</em>（厚労省 供給状況報告）</li>
+      </>
+    )}
   </ul>
 
   {stats.origin_totals && stats.origin_totals.with_origin_data > 0 && (() => {
@@ -168,12 +174,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   .flag-origin-TW, .flag-origin-IL { background: #dbeafe; color: #1e40af; }
   .flag-origin-US, .flag-origin-CA, .flag-origin-MX, .flag-origin-BR, .flag-origin-AR { background: #fef3c7; color: #92400e; }
   .flag-anpo { background: #ede9fe; color: #5b21b6; }
+  .flag-supply-limited { background: #fffbeb; color: #92400e; border: 1px solid #f59e0b; }
+  .flag-supply-stopped { background: #fef2f2; color: #991b1b; border: 1px solid #ef4444; }
 </style>
 
 <script>
   const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
 
-  type IndexRow = { y: string; b: string; g: string; f: string; fl: string; o: string[] };
+  type IndexRow = { y: string; b: string; g: string; f: string; fl: string; o: string[]; ss?: string };
 
   const statusEl = document.getElementById("status")!;
   const tableEl  = document.getElementById("results") as HTMLTableElement;
@@ -190,8 +198,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     statusEl.textContent = `${index.length.toLocaleString()} 品目を読み込みました (${ms}ms)。検索ワードを入力してください。`;
   }
 
-  function flagHTML(fl: string, origins: string[]): string {
+  function flagHTML(fl: string, origins: string[], ss?: string): string {
     const out: string[] = [];
+    if (ss === "S") out.push('<span class="flag flag-supply-stopped">供給停止</span>');
+    if (ss === "L") out.push('<span class="flag flag-supply-limited">限定出荷</span>');
     if (fl[0] === "1") out.push('<span class="flag flag-on">不採算R6</span>');
     if (fl[1] === "1") out.push('<span class="flag flag-on">不採算R7</span>');
     if (fl[2] === "1") out.push('<span class="flag flag-on">基礎的</span>');
@@ -231,7 +241,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         <td><a href="${base}/drug/${r.y}/">${escapeHtml(r.b)}</a></td>
         <td>${escapeHtml(r.g)}</td>
         <td>${escapeHtml(r.f)}</td>
-        <td>${flagHTML(r.fl, r.o ?? [])}</td>
+        <td>${flagHTML(r.fl, r.o ?? [], r.ss)}</td>
       </tr>
     `).join("");
     tableEl.hidden = hits.length === 0;

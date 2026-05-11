@@ -33,6 +33,10 @@ SOURCES: dict[str, str] = {
 
     # 安定確保医薬品 (R3.10.1 修正版, 506成分)
     "antei_kakuho.pdf": "https://www.mhlw.go.jp/content/10807000/000785498.pdf",
+
+    # 医療用医薬品供給状況 (月次 Excel, 全16,000品目超)
+    # Hub: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html
+    "kyokyu_jokyo.xlsx": "https://www.mhlw.go.jp/content/10800000/260508iyakuhinkyoukyu.xlsx",
 }
 
 # JGA member companies — self-disclosed API country-of-origin tables.
