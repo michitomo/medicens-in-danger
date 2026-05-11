@@ -126,6 +126,90 @@ def parse_futasaisan_r6() -> list[dict]:
 
 
 # ─────────────────────────────────────────────────────────────────────
+# 最低薬価品目 R7 (Excel)
+# Sheet content cols: No | 内注外区分 | 品名 | 成分 | 剤形 | 規格 | 会社名
+# (Same as futasaisan R7 plus an extra 剤形 column at index 4.)
+# ─────────────────────────────────────────────────────────────────────
+def parse_saitei_yakka_r7() -> list[dict]:
+    path = RAW / "saitei_yakka_r7.xlsx"
+    wb = load_workbook(path, read_only=True, data_only=True)
+    try:
+        ws = wb.active
+        out: list[dict] = []
+        for i, row in enumerate(ws.iter_rows(values_only=True)):
+            if i < 2:
+                continue  # title + header
+            dosage_form = nfkc(row[1])
+            brand = nfkc(row[2])
+            generic = nfkc(row[3])
+            # row[4] is 剤形 ("錠"/"カプセル"/etc.); we don't use it for the join
+            strength = nfkc(row[5]) if len(row) > 5 else ""
+            company = nfkc(row[6]) if len(row) > 6 else ""
+            if not brand or not dosage_form:
+                continue
+            out.append({
+                "flag": "saitei_yakka_r7",
+                "dosage_form": dosage_form,
+                "brand_name": brand,
+                "generic_name": generic,
+                "strength": strength,
+                "company": company,
+            })
+        return out
+    finally:
+        wb.close()
+
+
+# ─────────────────────────────────────────────────────────────────────
+# 経済安保 特定重要物資 (抗菌性物質製剤)
+# Hard-coded from MHLW's 公表 page — only 4 成分 認定済 (R5.7.7 + R5.7.28).
+# Updates should be infrequent; revisit when the MHLW page adds a 3rd 認定.
+# Source page: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/keizaianpo_koukinseizai.html
+# ─────────────────────────────────────────────────────────────────────
+def parse_keizai_anpo() -> list[dict]:
+    # The keizai_anpo designation uses an order/salt notation that doesn't
+    # exactly match yakka's. e.g. "ピペラシリンナトリウム・タゾバクタムナトリウム"
+    # in the MHLW announcement maps to yakka's "タゾバクタム・ピペラシリン水和物".
+    # We attach an `aliases` list for the yakka-generic-name matcher.
+    return [
+        # 第1号認定 (令和5年7月7日)
+        {
+            "flag": "keizai_anpo",
+            "generic_name": "アンピシリンナトリウム・スルバクタムナトリウム",
+            "aliases": ["スルバクタム・アンピシリン", "アンピシリン・スルバクタム"],
+            "designation_no": 1,
+            "designated_at": "2023-07-07",
+            "authorized_companies": ["Meiji Seika ファルマ", "富士フイルム富山化学", "大塚化学"],
+        },
+        {
+            "flag": "keizai_anpo",
+            "generic_name": "ピペラシリンナトリウム・タゾバクタムナトリウム",
+            "aliases": ["タゾバクタム・ピペラシリン水和物", "タゾバクタム・ピペラシリン"],
+            "designation_no": 1,
+            "designated_at": "2023-07-07",
+            "authorized_companies": ["Meiji Seika ファルマ", "富士フイルム富山化学", "大塚化学"],
+        },
+        # 第2号認定 (令和5年7月28日)
+        {
+            "flag": "keizai_anpo",
+            "generic_name": "セファゾリンナトリウム",
+            "aliases": ["セファゾリンナトリウム水和物"],
+            "designation_no": 2,
+            "designated_at": "2023-07-28",
+            "authorized_companies": ["シオノギファーマ", "Pharmira"],
+        },
+        {
+            "flag": "keizai_anpo",
+            "generic_name": "セフメタゾールナトリウム",
+            "aliases": [],
+            "designation_no": 2,
+            "designated_at": "2023-07-28",
+            "authorized_companies": ["シオノギファーマ", "Pharmira"],
+        },
+    ]
+
+
+# ─────────────────────────────────────────────────────────────────────
 # 安定確保医薬品 (PDF) — generic-name level, with category A/B/C.
 # Format example:  "内   333 ワルファリンカリウム"
 # Section headers:  "（１）...カテゴリＡ..."  /  "（２）...カテゴリＢ..."  /  ...
@@ -172,11 +256,15 @@ if __name__ == "__main__":
     r6 = parse_futasaisan_r6()
     r7 = parse_futasaisan_r7()
     kis = parse_kisoteki_r7()
+    saitei = parse_saitei_yakka_r7()
     ak = parse_antei_kakuho()
-    print(f"futasaisan R6 : {len(r6)} rows; sample: {r6[0] if r6 else None}")
-    print(f"futasaisan R7 : {len(r7)} rows; sample: {r7[0] if r7 else None}")
-    print(f"kisoteki   R7 : {len(kis)} rows; sample: {kis[0] if kis else None}")
-    print(f"antei_kakuho  : {len(ak)} rows; sample: {ak[0] if ak else None}")
+    anpo = parse_keizai_anpo()
+    print(f"futasaisan R6   : {len(r6)} rows; sample: {r6[0] if r6 else None}")
+    print(f"futasaisan R7   : {len(r7)} rows; sample: {r7[0] if r7 else None}")
+    print(f"kisoteki   R7   : {len(kis)} rows; sample: {kis[0] if kis else None}")
+    print(f"saitei_yakka R7 : {len(saitei)} rows; sample: {saitei[0] if saitei else None}")
+    print(f"antei_kakuho    : {len(ak)} rows; sample: {ak[0] if ak else None}")
+    print(f"keizai_anpo     : {len(anpo)} rows; sample: {anpo[0] if anpo else None}")
     # Category breakdown
     from collections import Counter
     print(f"  AK by category: {Counter(r['category'] for r in ak)}")

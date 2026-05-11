@@ -24,8 +24,9 @@ SOURCES: dict[str, str] = {
     "yakka_shika.xlsx":  "https://www.mhlw.go.jp/topics/2025/04/xls/tp20250613-01_04.xlsx",
 
     # 令和7年度 薬価改定 別添 (中医協 / 厚労省)
-    "futasaisan_r7.xlsx": "https://www.mhlw.go.jp/content/12404000/001429317.xlsx",
-    "kisoteki_r7.xlsx":   "https://www.mhlw.go.jp/content/12404000/001429314.xlsx",
+    "futasaisan_r7.xlsx":   "https://www.mhlw.go.jp/content/12404000/001429317.xlsx",
+    "kisoteki_r7.xlsx":     "https://www.mhlw.go.jp/content/12404000/001429314.xlsx",
+    "saitei_yakka_r7.xlsx": "https://www.mhlw.go.jp/content/12404000/001429348.xlsx",
 
     # 令和6年度 不採算品再算定 (PDF, 1943品目特例)
     "futasaisan_r6.pdf": "https://www.mhlw.go.jp/content/12404000/001218699.pdf",

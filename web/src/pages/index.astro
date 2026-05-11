@@ -51,6 +51,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <li>うち <strong>{(stats.flag_totals.futasaisan_r6 ?? 0).toLocaleString()}</strong> 品目が<em>令和6年度 不採算品再算定</em>の対象</li>
     <li>うち <strong>{(stats.flag_totals.futasaisan_r7 ?? 0).toLocaleString()}</strong> 品目が<em>令和7年度 不採算品再算定</em>の対象</li>
     <li>うち <strong>{(stats.flag_totals.kisoteki_r7 ?? 0).toLocaleString()}</strong> 品目が<em>令和7年度 基礎的医薬品</em>の対象</li>
+    <li>うち <strong>{(stats.flag_totals.saitei_yakka_r7 ?? 0).toLocaleString()}</strong> 品目が<em>令和7年度 最低薬価品目</em>（剤形別の薬価下限）</li>
+    <li>うち <strong>{(stats.flag_totals.keizai_anpo ?? 0).toLocaleString()}</strong> 品目が<em>経済安保 特定重要物資</em>（抗菌性物質製剤の対象成分）</li>
     <li>うち <strong>{(stats.flag_totals.antei_kakuho ?? 0).toLocaleString()}</strong> 品目が<em>安定確保医薬品（A/B/C いずれか）</em>の指定成分</li>
     <li>うち <strong>{(stats.origin_totals?.with_origin_data ?? 0).toLocaleString()}</strong> 品目に<em>原薬製造国</em>のメーカー自主公開データあり (JGA 主要 5 社カバー)</li>
   </ul>
@@ -139,6 +141,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   .flag-origin-PT, .flag-origin-GR, .flag-origin-RO, .flag-origin-HR,
   .flag-origin-TW, .flag-origin-IL { background: #dbeafe; color: #1e40af; }
   .flag-origin-US, .flag-origin-CA, .flag-origin-MX, .flag-origin-BR, .flag-origin-AR { background: #fef3c7; color: #92400e; }
+  .flag-anpo { background: #ede9fe; color: #5b21b6; }
 </style>
 
 <script>
@@ -166,7 +169,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     if (fl[0] === "1") out.push('<span class="flag flag-on">不採算R6</span>');
     if (fl[1] === "1") out.push('<span class="flag flag-on">不採算R7</span>');
     if (fl[2] === "1") out.push('<span class="flag flag-on">基礎的</span>');
-    const cat = fl[3];
+    if (fl[3] === "1") out.push('<span class="flag flag-on">最低薬価</span>');
+    if (fl[4] === "1") out.push('<span class="flag flag-anpo">経済安保</span>');
+    const cat = fl[5];
     if (cat === "A" || cat === "B" || cat === "C") {
       out.push(`<span class="flag flag-${cat}">安定確保${cat}</span>`);
     }

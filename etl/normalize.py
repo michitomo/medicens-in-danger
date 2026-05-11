@@ -42,22 +42,21 @@ def normalize_strength(s: str | None) -> str:
     return s
 
 
-_GENERIC_SUFFIX_RE = re.compile(
-    r"(?:水和物|塩酸塩|ナトリウム水和物|"
-    r"硫酸塩|酢酸塩|リン酸塩|マレイン酸塩|フマル酸塩|"
-    r"クエン酸塩|酒石酸塩|メシル酸塩|トシル酸塩|ベシル酸塩|"
-    r"カリウム水和物|カルシウム水和物)+$"
-)
+# Strip "水和物" only — never "塩酸塩"/"ナトリウム"/"カリウム"/etc., since those
+# can distinguish different salts that are clinically different drugs.
+# Only the hydrate distinction is safe to collapse.
+_HYDRATE_SUFFIX_RE = re.compile(r"水和物$")
 
 
 def normalize_generic_loose(s: str | None) -> str:
-    """Aggressive generic-name normalizer for 安定確保医薬品 ⇔ 薬価 matching.
+    """Loose generic-name normalizer for 安定確保医薬品 ⇔ 薬価 matching.
 
-    The 安定確保 list often uses "ロキソプロフェンナトリウム" while the yakka
-    expands to "ロキソプロフェンナトリウム水和物". Strip common salt/hydrate
-    suffixes so a prefix match works."""
+    Conservative: only strips a trailing "水和物" so that
+    "ロキソプロフェンナトリウム" matches yakka's "ロキソプロフェンナトリウム水和物",
+    but "アムロジピンベシル酸塩" stays distinct from "アムロジピンマレイン酸塩".
+    """
     s = normalize_generic(s)
-    s = _GENERIC_SUFFIX_RE.sub("", s)
+    s = _HYDRATE_SUFFIX_RE.sub("", s)
     return s
 
 

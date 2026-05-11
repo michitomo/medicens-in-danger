@@ -27,7 +27,9 @@ const sources = (stats as any).sources as Record<string, { label: string; url: s
     <li>商品名・一般名・YJコードで医薬品を検索</li>
     <li>その薬が <strong>不採算品再算定（赤字救済）</strong> 対象かどうか確認（R6/R7）</li>
     <li>その薬が <strong>基礎的医薬品</strong> として薬価を維持されているか確認</li>
+    <li>その薬が <strong>最低薬価品目</strong>（剤形別の薬価下限まで下がった品）に該当するか確認</li>
     <li>その薬の成分が <strong>安定確保医薬品 カテゴリA/B/C</strong> に該当するか確認</li>
+    <li>その薬の成分が <strong>経済安全保障 特定重要物資（抗菌性物質製剤）</strong> に指定されているか確認</li>
     <li>その薬の<strong>原薬製造国</strong>を確認（JGA 主要 5 社：沢井・高田・鶴原・全星・キョーリンの自主公開分のみ）</li>
   </ul>
 

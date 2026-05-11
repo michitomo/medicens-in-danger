@@ -16,6 +16,7 @@ const flagItems = [
   { key: "futasaisan_r6", active: drug.flags.futasaisan_r6, label: "令和6年度 不採算品再算定 対象", src: "futasaisan_r6" },
   { key: "futasaisan_r7", active: drug.flags.futasaisan_r7, label: "令和7年度 不採算品再算定 対象", src: "futasaisan_r7" },
   { key: "kisoteki_r7",   active: drug.flags.kisoteki_r7,   label: "令和7年度 基礎的医薬品 対象", src: "kisoteki_r7", extra: drug.flags.kisoteki_subkubun },
+  { key: "saitei_yakka_r7", active: drug.flags.saitei_yakka_r7, label: "令和7年度 最低薬価品目 (剤形別の薬価下限まで下がった品)", src: "saitei_yakka_r7" },
 ];
 
 const ak = drug.flags.antei_kakuho;
@@ -26,6 +27,8 @@ const akDesc: Record<string, string> = {
   B: "優先して取組を行う安定確保医薬品。",
   C: "安定確保医薬品。日本市場での安定供給に配慮が必要と認定された成分。",
 };
+
+const anpo = drug.flags.keizai_anpo;
 ---
 <Base title={`${drug.brand_name} — この薬、大丈夫？`}>
   <p><a href={`${base}/`}>← 検索に戻る</a></p>
@@ -65,6 +68,22 @@ const akDesc: Record<string, string> = {
         <a class="cite" href={sources.antei_kakuho.url} target="_blank" rel="noopener">
           出典: {sources.antei_kakuho.label}
         </a>
+      )}
+    </li>
+    <li>
+      <span class={`flag ${anpo ? "flag-anpo" : "flag-off"}`}>
+        {anpo ? `● 経済安保 特定重要物資 (第${anpo.designation_no}号認定)` : "○ 経済安保 特定重要物資 非該当"}
+      </span>
+      {anpo && (
+        <>
+          <span class="desc">
+            経済安全保障推進法に基づく特定重要物資（抗菌性物質製剤）。
+            認定日: {anpo.designated_at} ／ 認定企業: {anpo.authorized_companies.join("、")}
+          </span>
+          <a class="cite" href={sources.keizai_anpo.url} target="_blank" rel="noopener">
+            出典: {sources.keizai_anpo.label}
+          </a>
+        </>
       )}
     </li>
   </ul>
@@ -128,6 +147,7 @@ const akDesc: Record<string, string> = {
   .extra { margin-left: 0.5rem; color: var(--muted); font-size: 0.85rem; }
   .desc { margin-left: 0.5rem; color: var(--muted); font-size: 0.85rem; display: block; margin-top: 0.25rem; }
   .cite { display: block; margin-top: 0.25rem; font-size: 0.8rem; }
+  .flag-anpo { background: #ede9fe; color: #5b21b6; }
   .origin-unknown {
     padding: 0.75rem 1rem;
     background: #fffbeb;

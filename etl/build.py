@@ -25,7 +25,9 @@ from parse_flags import (
     parse_antei_kakuho,
     parse_futasaisan_r6,
     parse_futasaisan_r7,
+    parse_keizai_anpo,
     parse_kisoteki_r7,
+    parse_saitei_yakka_r7,
 )
 from parse_jga import parse_all as parse_jga_all
 
@@ -55,6 +57,16 @@ SOURCES: dict[str, dict[str, str]] = {
         "label": "安定確保医薬品 リスト (R3.10.1 修正版・506成分)",
         "url": "https://www.mhlw.go.jp/content/10807000/000785498.pdf",
         "issued": "2021-10",
+    },
+    "saitei_yakka_r7": {
+        "label": "令和7年度 最低薬価品目 別添7",
+        "url": "https://www.mhlw.go.jp/content/12404000/001429348.xlsx",
+        "issued": "2025-04",
+    },
+    "keizai_anpo": {
+        "label": "経済安全保障推進法 特定重要物資（抗菌性物質製剤）",
+        "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/keizaianpo_koukinseizai.html",
+        "issued": "2023-07",
     },
     "yakka": {
         "label": "薬価基準収載品目リスト (令和8年3月18日適用)",
@@ -92,11 +104,15 @@ def build() -> None:
     f_r6 = parse_futasaisan_r6()
     f_r7 = parse_futasaisan_r7()
     kis = parse_kisoteki_r7()
+    saitei = parse_saitei_yakka_r7()
     ak = parse_antei_kakuho()
-    print(f"   futasaisan R6: {len(f_r6)}")
-    print(f"   futasaisan R7: {len(f_r7)}")
-    print(f"   kisoteki   R7: {len(kis)}")
-    print(f"   antei_kakuho : {len(ak)}")
+    anpo = parse_keizai_anpo()
+    print(f"   futasaisan R6  : {len(f_r6)}")
+    print(f"   futasaisan R7  : {len(f_r7)}")
+    print(f"   kisoteki   R7  : {len(kis)}")
+    print(f"   saitei_yakka R7: {len(saitei)}")
+    print(f"   antei_kakuho   : {len(ak)}")
+    print(f"   keizai_anpo    : {len(anpo)}")
 
     print("→ Parsing JGA member-company API origin tables ...")
     jga = parse_jga_all()
@@ -131,7 +147,9 @@ def build() -> None:
         "futasaisan_r7": False,
         "kisoteki_r7": False,
         "kisoteki_subkubun": None,
+        "saitei_yakka_r7": False,
         "antei_kakuho": None,  # one of "A"/"B"/"C"/None
+        "keizai_anpo": None,   # {designation_no, designated_at, authorized_companies} | None
     })
     # YJ-indexed API origin accumulator. Each entry can list multiple
     # disclosing-company records (one drug per manufacturer).
@@ -176,27 +194,54 @@ def build() -> None:
     attach_flag_by_brand(kis, "kisoteki_r7",
                          extra_field="kisoteki_subkubun",
                          extra_value_key="kisoteki_subkubun")
+    attach_flag_by_brand(saitei, "saitei_yakka_r7")
+
+    # Keizai anpo: 成分-level — flag every yakka row whose generic_name
+    # matches one of the 認定 entries (or one of its aliases).
+    for r in anpo:
+        candidates = [r["generic_name"], *r.get("aliases", [])]
+        matched = False
+        for cand in candidates:
+            target = normalize_generic(cand)
+            loose_target = normalize_generic_loose(cand)
+            for form in ("内用薬", "注射薬", "外用薬", "歯科用薬剤"):
+                hits = by_generic_form.get((form, target), [])
+                if not hits:
+                    hits = by_generic_loose_form.get((form, loose_target), [])
+                for hit in hits:
+                    drug_flags[hit["yj_code"]]["keizai_anpo"] = {
+                        "designation_no": r["designation_no"],
+                        "designated_at": r["designated_at"],
+                        "authorized_companies": r["authorized_companies"],
+                        "designated_generic": r["generic_name"],
+                    }
+                    matched = True
+        match_stats["keizai_anpo_matched" if matched else "keizai_anpo_unmatched"] += 1
 
     # Antei kakuho: match by (dosage_form, normalized_generic) — affects every
-    # YJ in that group regardless of manufacturer. Falls back to a loose
-    # normalizer that strips common salt/hydrate suffixes.
+    # YJ in that group regardless of manufacturer. We collect hits from BOTH
+    # the strict and loose indices, deduped on YJ, so that e.g. AK's
+    # "セファゾリンナトリウム" tags both the bare-salt and the 水和物 yakka rows.
     cat_rank = {"A": 1, "B": 2, "C": 3}
     for r in ak:
-        hits = by_generic_form.get((r["dosage_form"], r["generic_name_normalized"]), [])
-        if not hits:
-            hits = by_generic_loose_form.get(
-                (r["dosage_form"], normalize_generic_loose(r["generic_name"])),
-                [],
-            )
-            if hits:
-                match_stats["antei_kakuho_match_loose"] += 1
-        if not hits:
+        seen_yj: set[str] = set()
+        all_hits: list[dict] = []
+        for h in by_generic_form.get((r["dosage_form"], r["generic_name_normalized"]), []):
+            if h["yj_code"] not in seen_yj:
+                seen_yj.add(h["yj_code"])
+                all_hits.append(h)
+        for h in by_generic_loose_form.get(
+            (r["dosage_form"], normalize_generic_loose(r["generic_name"])), []
+        ):
+            if h["yj_code"] not in seen_yj:
+                seen_yj.add(h["yj_code"])
+                all_hits.append(h)
+        if not all_hits:
             unmatched["antei_kakuho"].append(r)
             match_stats["antei_kakuho_unmatched"] += 1
             continue
-        else:
-            match_stats["antei_kakuho_matched"] += 1
-        for hit in hits:
+        match_stats["antei_kakuho_matched"] += 1
+        for hit in all_hits:
             cur = drug_flags[hit["yj_code"]]["antei_kakuho"]
             if cur is None or cat_rank.get(r["category"], 99) < cat_rank.get(cur, 99):
                 drug_flags[hit["yj_code"]]["antei_kakuho"] = r["category"]
@@ -234,11 +279,13 @@ def build() -> None:
         drugs_out.append({
             **row,
             "flags": {
-                "futasaisan_r6": flags.get("futasaisan_r6", False),
-                "futasaisan_r7": flags.get("futasaisan_r7", False),
-                "kisoteki_r7":   flags.get("kisoteki_r7",   False),
+                "futasaisan_r6":    flags.get("futasaisan_r6", False),
+                "futasaisan_r7":    flags.get("futasaisan_r7", False),
+                "kisoteki_r7":      flags.get("kisoteki_r7",   False),
                 "kisoteki_subkubun": flags.get("kisoteki_subkubun"),
-                "antei_kakuho":  flags.get("antei_kakuho"),
+                "saitei_yakka_r7":  flags.get("saitei_yakka_r7", False),
+                "antei_kakuho":     flags.get("antei_kakuho"),
+                "keizai_anpo":      flags.get("keizai_anpo"),
             },
             "api_origin": origins,
         })
@@ -274,7 +321,11 @@ def build() -> None:
     origin_country_totals = Counter()
     for d in drugs_out:
         for k, v in d["flags"].items():
-            if v in (True,) or (k == "antei_kakuho" and v):
+            if v is True:
+                flag_totals[k] += 1
+            elif k == "antei_kakuho" and v:
+                flag_totals[k] += 1
+            elif k == "keizai_anpo" and v:
                 flag_totals[k] += 1
         if d.get("api_origin"):
             origin_totals["with_origin_data"] += 1
@@ -326,12 +377,20 @@ def build() -> None:
 
 def _flag_summary(flags: dict) -> str:
     """Tiny string summary of flags, packed into the search index.
-    Layout: 'XYZK' where each char is 0/1 for futa_r6/futa_r7/kisoteki, plus
-    antei category A/B/C/-."""
+    Layout: 6 chars total.
+      [0] futa_r6  (0/1)
+      [1] futa_r7  (0/1)
+      [2] kisoteki (0/1)
+      [3] saitei_yakka (0/1)
+      [4] keizai_anpo  (0/1)
+      [5] antei_kakuho A/B/C/-
+    """
     return "".join([
-        "1" if flags.get("futasaisan_r6") else "0",
-        "1" if flags.get("futasaisan_r7") else "0",
-        "1" if flags.get("kisoteki_r7")   else "0",
+        "1" if flags.get("futasaisan_r6")   else "0",
+        "1" if flags.get("futasaisan_r7")   else "0",
+        "1" if flags.get("kisoteki_r7")     else "0",
+        "1" if flags.get("saitei_yakka_r7") else "0",
+        "1" if flags.get("keizai_anpo")     else "0",
         flags.get("antei_kakuho") or "-",
     ])
 
