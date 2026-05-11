@@ -180,6 +180,7 @@ def parse_sawai() -> list[dict]:
                 "generic_name": "",
                 "countries": [c[0] for c in countries],
                 "country_iso": [c[1] for c in countries],
+                "notes": [],
                 "source_url": "https://med.sawai.co.jp/pdf/announce/announce06.pdf",
                 "disclosed_at": "2026-04",
             })
@@ -213,6 +214,7 @@ def parse_takata() -> list[dict]:
             "generic_name": nfkc(generic),
             "countries": [c[0] for c in countries],
             "country_iso": [c[1] for c in countries],
+            "notes": [],
             "source_url": "https://www.takata-seiyaku.co.jp/medical/hs6nik000000fs94-att/genyaku.pdf",
             "disclosed_at": "2025-12",
         })
@@ -241,6 +243,7 @@ def parse_tsuruhara() -> list[dict]:
             "generic_name": nfkc(generic),
             "countries": [c[0] for c in countries],
             "country_iso": [c[1] for c in countries],
+            "notes": [],
             "source_url": "http://www.tsuruhara-seiyaku.co.jp/medical/member/products/genyaku2019.pdf",
             "disclosed_at": "2022-03",
         })
@@ -274,6 +277,7 @@ def parse_zensei() -> list[dict]:
             "generic_name": nfkc(generic),
             "countries": [c[0] for c in countries],
             "country_iso": [c[1] for c in countries],
+            "notes": [],
             "source_url": "https://zensei-med.jp/pharmaceutical/report/seizokoku.pdf",
             "disclosed_at": "2024-06",
         })
@@ -281,7 +285,13 @@ def parse_zensei() -> list[dict]:
 
 
 def parse_kyorin() -> list[dict]:
-    """キョーリンリメディオ (PDF). Country field can include "(最終精製：日本)"."""
+    """キョーリンリメディオ (PDF). The country field can carry
+    "(最終精製：日本)" — meaning the API substance was made abroad and
+    only its FINAL purification happened in Japan. Per the MHLW survey
+    (R3 fiscal year), this is supply-chain category ③ (粗品/最終品輸入＋
+    国内精製・加工) and is *not* true 国産. We therefore exclude such
+    "Japan" mentions from the main country list and surface them as a
+    note instead."""
     text = _pdftotext(JGA / "kyorin.pdf")
     out: list[dict] = []
     for line in text.splitlines():
@@ -295,15 +305,14 @@ def parse_kyorin() -> list[dict]:
         if not m:
             continue
         brand, generic, country_field = m.groups()
-        # The country field has format like "中華人民共和国（最終精製：日本）、中華人民共和国"
-        # We want to flag both the source country AND the final-精製 country.
-        # First, capture countries inside parens (final-精製 indicator).
+        # Capture any (最終精製：X) annotation BEFORE removing parens.
         finals = re.findall(r"[（(]最終精製[：:]\s*(.+?)[)）]", country_field)
         countries = split_countries(country_field)
+        notes: list[str] = []
         for f in finals:
             c = canon_country(f)
-            if c and c[1] not in [x[1] for x in countries]:
-                countries.append(c)
+            if c:
+                notes.append(f"国内最終精製: {c[0]}" if c[1] == "JP" else f"最終精製: {c[0]}")
         if not countries:
             continue
         out.append({
@@ -313,6 +322,7 @@ def parse_kyorin() -> list[dict]:
             "generic_name": nfkc(generic),
             "countries": [c[0] for c in countries],
             "country_iso": [c[1] for c in countries],
+            "notes": notes,
             "source_url": "https://www.med.kyorin-rmd.com/products-doc/genyaku.pdf",
             "disclosed_at": "2024-04",
         })

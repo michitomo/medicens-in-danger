@@ -57,6 +57,25 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <li>うち <strong>{(stats.origin_totals?.with_origin_data ?? 0).toLocaleString()}</strong> 品目に<em>原薬製造国</em>のメーカー自主公開データあり (JGA 主要 5 社カバー)</li>
   </ul>
 
+  {stats.origin_totals && stats.origin_totals.with_origin_data > 0 && (() => {
+    const t = stats.origin_totals as any;
+    const total = (t.jp_only ?? 0) + (t.jp_plus_overseas ?? 0) + (t.overseas_only ?? 0);
+    const pct = (n: number) => total > 0 ? `${(n / total * 100).toFixed(1)}%` : "—";
+    return (
+      <>
+        <h2>開示済品目の「日本依存」内訳</h2>
+        <ul class="counts">
+          <li><strong>{pct(t.jp_only ?? 0)}</strong> （{(t.jp_only ?? 0).toLocaleString()}品目）— <em>日本のみ</em>（JGA上「純国産」相当）</li>
+          <li><strong>{pct(t.jp_plus_overseas ?? 0)}</strong> （{(t.jp_plus_overseas ?? 0).toLocaleString()}品目）— <em>日本＋海外の複数購買</em></li>
+          <li><strong>{pct(t.overseas_only ?? 0)}</strong> （{(t.overseas_only ?? 0).toLocaleString()}品目）— <em>海外のみ</em></li>
+        </ul>
+        <p class="muted">
+          参考: <a href="https://www.mhlw.go.jp/content/10807000/001174281.pdf" target="_blank" rel="noopener">厚労省・日本薬業貿易協会 (R3年度)</a> によると後発品の純国産（全工程国内）は <strong>金額29.1% / 品目数32.4%</strong>。本サイトの「日本のみ」値はこれにおおむね対応します。
+        </p>
+      </>
+    );
+  })()}
+
   {stats.origin_country_totals && Object.keys(stats.origin_country_totals).length > 0 && (
     <>
       <h2>原薬製造国の分布（開示済 5 社・延べ件数）</h2>
@@ -68,8 +87,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           </li>
         ))}
       </ul>
-      <p class="muted">注: 先発品・JGA 未参加メーカーの原薬国は原則開示義務がなく取得困難です。
-      この分布は開示済 5 社（沢井・高田・鶴原・全星・キョーリン）の合計であり、日本市場全体の依存度を表すものではありません。</p>
+      <p class="muted">
+        注: 先発品・JGA 未参加メーカーの原薬国は原則開示義務がなく取得困難です。
+        この分布は開示済 5 社（沢井・高田・鶴原・全星・キョーリン）の合計です。
+      </p>
+      <p class="muted">
+        <strong>「日本（JP）」の解釈に注意:</strong>
+        JGA の自主公開は「最終工程国」のため、輸入中間体・粗原薬を国内で精製・加工したものも「日本」として申告されます。
+        厚生労働省の調査（令和3年度・後発品）では <a href="https://www.mhlw.go.jp/content/10807000/001174281.pdf" target="_blank" rel="noopener">「MF/承認書の全工程が国内」（純国産）は金額29.1% / 品目数32.4%</a> に留まり、サプライチェーンに海外が含まれる原薬は7割弱です。
+      </p>
     </>
   )}
 

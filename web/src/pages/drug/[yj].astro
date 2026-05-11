@@ -97,6 +97,9 @@ const anpo = drug.flags.keizai_anpo;
           {o.countries.map((c: string, i: number) => (
             <span class={`flag origin-flag origin-${o.country_iso[i]}`}>{c}</span>
           ))}
+          {(o.notes ?? []).map((n: string) => (
+            <span class="origin-note">⚠️ {n}</span>
+          ))}
           <a class="cite" href={o.source_url} target="_blank" rel="noopener">出典 ({o.disclosed_at})</a>
         </li>
       ))}
@@ -165,6 +168,16 @@ const anpo = drug.flags.keizai_anpo;
   }
   .origin-company { font-weight: 600; margin-right: 0.5rem; }
   .origin-flag { margin: 0 0.25rem; }
+  .origin-note {
+    display: inline-block;
+    font-size: 0.8rem;
+    color: #92400e;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    margin-left: 0.25rem;
+  }
   .origin-JP { background: #dcfce7; color: #166534; }
   .origin-CN { background: #fecaca; color: #991b1b; }
   .origin-IN { background: #fed7aa; color: #9a3412; }

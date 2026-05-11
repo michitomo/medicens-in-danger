@@ -267,6 +267,7 @@ def build() -> None:
             "company": r["company"],
             "countries": r["countries"],
             "country_iso": r["country_iso"],
+            "notes": r.get("notes", []),
             "source_url": r["source_url"],
             "disclosed_at": r["disclosed_at"],
         })
@@ -329,9 +330,18 @@ def build() -> None:
                 flag_totals[k] += 1
         if d.get("api_origin"):
             origin_totals["with_origin_data"] += 1
+            # Per-drug country flags (collapsed across disclosing companies)
+            iso_all: set[str] = set()
             for o in d["api_origin"]:
                 for iso in o["country_iso"]:
+                    iso_all.add(iso)
                     origin_country_totals[iso] += 1
+            if iso_all == {"JP"}:
+                origin_totals["jp_only"] += 1
+            elif "JP" in iso_all:
+                origin_totals["jp_plus_overseas"] += 1
+            else:
+                origin_totals["overseas_only"] += 1
     stats = {
         "generated_at": date.today().isoformat(),
         "yakka_total": len(drugs_out),
