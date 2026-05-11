@@ -52,7 +52,24 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <li>うち <strong>{(stats.flag_totals.futasaisan_r7 ?? 0).toLocaleString()}</strong> 品目が<em>令和7年度 不採算品再算定</em>の対象</li>
     <li>うち <strong>{(stats.flag_totals.kisoteki_r7 ?? 0).toLocaleString()}</strong> 品目が<em>令和7年度 基礎的医薬品</em>の対象</li>
     <li>うち <strong>{(stats.flag_totals.antei_kakuho ?? 0).toLocaleString()}</strong> 品目が<em>安定確保医薬品（A/B/C いずれか）</em>の指定成分</li>
+    <li>うち <strong>{(stats.origin_totals?.with_origin_data ?? 0).toLocaleString()}</strong> 品目に<em>原薬製造国</em>のメーカー自主公開データあり (JGA 主要 5 社カバー)</li>
   </ul>
+
+  {stats.origin_country_totals && Object.keys(stats.origin_country_totals).length > 0 && (
+    <>
+      <h2>原薬製造国の分布（開示済 5 社・延べ件数）</h2>
+      <ul class="countries">
+        {Object.entries(stats.origin_country_totals).slice(0, 10).map(([iso, n]) => (
+          <li>
+            <span class={`flag flag-origin-${iso}`}>{iso}</span>
+            <strong>{(n as number).toLocaleString()}</strong>件
+          </li>
+        ))}
+      </ul>
+      <p class="muted">注: 先発品・JGA 未参加メーカーの原薬国は原則開示義務がなく取得困難です。
+      この分布は開示済 5 社（沢井・高田・鶴原・全星・キョーリン）の合計であり、日本市場全体の依存度を表すものではありません。</p>
+    </>
+  )}
 
   <p class="muted">最終更新: {stats.generated_at}</p>
 </Base>
@@ -109,13 +126,25 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   td a:hover { text-decoration: underline; }
   ul.counts { padding-left: 1.2rem; }
   ul.counts li { margin: 0.25rem 0; }
+  ul.countries { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  ul.countries li { display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem; }
   .muted { color: var(--muted); font-size: 0.85rem; }
+  .flag-origin-JP { background: #dcfce7; color: #166534; }
+  .flag-origin-CN { background: #fecaca; color: #991b1b; }
+  .flag-origin-IN { background: #fed7aa; color: #9a3412; }
+  .flag-origin-KR { background: #e0e7ff; color: #3730a3; }
+  .flag-origin-IT, .flag-origin-ES, .flag-origin-FR, .flag-origin-DE,
+  .flag-origin-GB, .flag-origin-NL, .flag-origin-CH, .flag-origin-IE,
+  .flag-origin-AT, .flag-origin-HU, .flag-origin-PL, .flag-origin-CZ,
+  .flag-origin-PT, .flag-origin-GR, .flag-origin-RO, .flag-origin-HR,
+  .flag-origin-TW, .flag-origin-IL { background: #dbeafe; color: #1e40af; }
+  .flag-origin-US, .flag-origin-CA, .flag-origin-MX, .flag-origin-BR, .flag-origin-AR { background: #fef3c7; color: #92400e; }
 </style>
 
 <script>
   const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
 
-  type IndexRow = { y: string; b: string; g: string; f: string; fl: string };
+  type IndexRow = { y: string; b: string; g: string; f: string; fl: string; o: string[] };
 
   const statusEl = document.getElementById("status")!;
   const tableEl  = document.getElementById("results") as HTMLTableElement;
@@ -132,7 +161,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     statusEl.textContent = `${index.length.toLocaleString()} 品目を読み込みました (${ms}ms)。検索ワードを入力してください。`;
   }
 
-  function flagHTML(fl: string): string {
+  function flagHTML(fl: string, origins: string[]): string {
     const out: string[] = [];
     if (fl[0] === "1") out.push('<span class="flag flag-on">不採算R6</span>');
     if (fl[1] === "1") out.push('<span class="flag flag-on">不採算R7</span>');
@@ -140,6 +169,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     const cat = fl[3];
     if (cat === "A" || cat === "B" || cat === "C") {
       out.push(`<span class="flag flag-${cat}">安定確保${cat}</span>`);
+    }
+    for (const iso of origins) {
+      out.push(`<span class="flag flag-origin-${iso}" title="原薬: ${iso}">${iso}</span>`);
     }
     return out.join("") || '<span class="flag flag-off">該当なし</span>';
   }
@@ -168,7 +200,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         <td><a href="${base}/drug/${r.y}/">${escapeHtml(r.b)}</a></td>
         <td>${escapeHtml(r.g)}</td>
         <td>${escapeHtml(r.f)}</td>
-        <td>${flagHTML(r.fl)}</td>
+        <td>${flagHTML(r.fl, r.o ?? [])}</td>
       </tr>
     `).join("");
     tableEl.hidden = hits.length === 0;

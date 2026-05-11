@@ -27,6 +27,7 @@ from parse_flags import (
     parse_futasaisan_r7,
     parse_kisoteki_r7,
 )
+from parse_jga import parse_all as parse_jga_all
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "web" / "public" / "data"
@@ -60,6 +61,11 @@ SOURCES: dict[str, dict[str, str]] = {
         "url": "https://www.mhlw.go.jp/topics/2025/04/tp20250401-01.html",
         "issued": "2026-03",
     },
+    "jga_index": {
+        "label": "JGA 原薬製造国情報の自主的な公開の状況",
+        "url": "https://www.jga.gr.jp/medical/information.html",
+        "issued": "—",
+    },
 }
 
 
@@ -92,6 +98,10 @@ def build() -> None:
     print(f"   kisoteki   R7: {len(kis)}")
     print(f"   antei_kakuho : {len(ak)}")
 
+    print("→ Parsing JGA member-company API origin tables ...")
+    jga = parse_jga_all()
+    print(f"   JGA total rows: {len(jga)}")
+
     # ───── Build join indices on the yakka side ────────────────────
     by_full: dict[tuple, list[dict]] = defaultdict(list)
     by_no_company: dict[tuple, list[dict]] = defaultdict(list)
@@ -109,6 +119,12 @@ def build() -> None:
         )].append(row)
         by_generic_loose_form[(row["dosage_form"], normalize_generic_loose(row["generic_name"]))].append(row)
 
+    # Build a brand-name index for the JGA join (non-sawai companies don't
+    # ship YJ codes — they ship 販売名 only).
+    by_brand: dict[tuple, list[dict]] = defaultdict(list)
+    for row in yakka:
+        by_brand[(nfkc(row["brand_name"]),)].append(row)
+
     # YJ-indexed flag accumulator
     drug_flags: dict[str, dict[str, Any]] = defaultdict(lambda: {
         "futasaisan_r6": False,
@@ -117,6 +133,9 @@ def build() -> None:
         "kisoteki_subkubun": None,
         "antei_kakuho": None,  # one of "A"/"B"/"C"/None
     })
+    # YJ-indexed API origin accumulator. Each entry can list multiple
+    # disclosing-company records (one drug per manufacturer).
+    drug_origins: dict[str, list[dict]] = defaultdict(list)
     unmatched: dict[str, list[dict]] = defaultdict(list)
     match_stats = Counter()
 
@@ -182,10 +201,36 @@ def build() -> None:
             if cur is None or cat_rank.get(r["category"], 99) < cat_rank.get(cur, 99):
                 drug_flags[hit["yj_code"]]["antei_kakuho"] = r["category"]
 
-    # ───── Emit drugs.json (yakka + flags) ─────────────────────────
+    # ───── Join JGA records to yakka ───────────────────────────────
+    jga_unmatched: list[dict] = []
+    for r in jga:
+        target_yj: str | None = None
+        # Sawai ships the YJ directly.
+        if r.get("yj_code"):
+            target_yj = r["yj_code"]
+            match_stats["jga_match_by_yj"] += 1
+        else:
+            hits = by_brand.get((nfkc(r["brand_name"]),), [])
+            if hits:
+                target_yj = hits[0]["yj_code"]
+                match_stats["jga_match_by_brand"] += 1
+            else:
+                jga_unmatched.append(r)
+                match_stats["jga_unmatched"] += 1
+                continue
+        drug_origins[target_yj].append({
+            "company": r["company"],
+            "countries": r["countries"],
+            "country_iso": r["country_iso"],
+            "source_url": r["source_url"],
+            "disclosed_at": r["disclosed_at"],
+        })
+
+    # ───── Emit drugs.json (yakka + flags + origins) ───────────────
     drugs_out: list[dict] = []
     for row in yakka:
         flags = drug_flags.get(row["yj_code"], {})
+        origins = drug_origins.get(row["yj_code"], [])
         drugs_out.append({
             **row,
             "flags": {
@@ -195,6 +240,7 @@ def build() -> None:
                 "kisoteki_subkubun": flags.get("kisoteki_subkubun"),
                 "antei_kakuho":  flags.get("antei_kakuho"),
             },
+            "api_origin": origins,
         })
 
     DIST.mkdir(parents=True, exist_ok=True)
@@ -211,6 +257,9 @@ def build() -> None:
             "g": d["generic_name"],
             "f": d["dosage_form"],
             "fl": _flag_summary(d["flags"]),
+            # Top-level ISO codes for origin (sorted, unique) — for quick
+            # display & filtering. Empty when we have no disclosure.
+            "o": sorted({c for o in d.get("api_origin", []) for c in o["country_iso"]}),
         }
         for d in drugs_out
     ]
@@ -221,10 +270,17 @@ def build() -> None:
 
     # ───── Stats and unmatched (for QA) ────────────────────────────
     flag_totals = Counter()
+    origin_totals = Counter()
+    origin_country_totals = Counter()
     for d in drugs_out:
         for k, v in d["flags"].items():
             if v in (True,) or (k == "antei_kakuho" and v):
                 flag_totals[k] += 1
+        if d.get("api_origin"):
+            origin_totals["with_origin_data"] += 1
+            for o in d["api_origin"]:
+                for iso in o["country_iso"]:
+                    origin_country_totals[iso] += 1
     stats = {
         "generated_at": date.today().isoformat(),
         "yakka_total": len(drugs_out),
@@ -233,8 +289,11 @@ def build() -> None:
             "futasaisan_r7": len(f_r7),
             "kisoteki_r7":   len(kis),
             "antei_kakuho":  len(ak),
+            "jga":           len(jga),
         },
         "flag_totals": dict(flag_totals),
+        "origin_totals": dict(origin_totals),
+        "origin_country_totals": dict(origin_country_totals.most_common()),
         "match_stats": dict(match_stats),
         "sources": SOURCES,
     }
@@ -242,6 +301,7 @@ def build() -> None:
         json.dumps(stats, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    unmatched["jga"] = jga_unmatched
     (DIST / "unmatched.json").write_text(
         json.dumps(unmatched, ensure_ascii=False, indent=2),
         encoding="utf-8",

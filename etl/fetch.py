@@ -1,6 +1,7 @@
-"""Download raw open data from MHLW.
+"""Download raw open data from MHLW and JGA member companies.
 
 Idempotent: skips files that already exist locally unless --force is given.
+JGA sources need a browser-like User-Agent and sometimes a 医療関係者 cookie.
 """
 from __future__ import annotations
 
@@ -11,6 +12,9 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
+JGA_DIR = RAW / "jga"
+
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
 SOURCES: dict[str, str] = {
     # 薬価基準収載品目リスト (令和8年3月18日適用)
@@ -30,9 +34,37 @@ SOURCES: dict[str, str] = {
     "antei_kakuho.pdf": "https://www.mhlw.go.jp/content/10807000/000785498.pdf",
 }
 
+# JGA member companies — self-disclosed API country-of-origin tables.
+# Some sites gate the PDF behind a "medical pro" cookie.
+JGA_SOURCES: dict[str, dict[str, str]] = {
+    "sawai.xlsx": {
+        "url": "https://med.sawai.co.jp/pdf/announce/announce06.pdf",
+        "cookie": "",
+    },
+    "takata.pdf": {
+        "url": "https://www.takata-seiyaku.co.jp/medical/hs6nik000000fs94-att/genyaku.pdf",
+        "cookie": "medical=yes",
+    },
+    "tsuruhara.pdf": {
+        "url": "http://www.tsuruhara-seiyaku.co.jp/medical/member/products/genyaku2019.pdf",
+        "cookie": "",
+    },
+    "zensei.pdf": {
+        "url": "https://zensei-med.jp/pharmaceutical/report/seizokoku.pdf",
+        "cookie": "",
+    },
+    "kyorin.pdf": {
+        "url": "https://www.med.kyorin-rmd.com/products-doc/genyaku.pdf",
+        "cookie": "",
+    },
+}
 
-def download(url: str, dest: Path) -> int:
-    req = Request(url, headers={"User-Agent": "medicens-in-danger/0.1 (+github)"})
+
+def download(url: str, dest: Path, cookie: str = "") -> int:
+    headers = {"User-Agent": UA}
+    if cookie:
+        headers["Cookie"] = cookie
+    req = Request(url, headers=headers)
     with urlopen(req, timeout=60) as r:
         data = r.read()
     dest.write_bytes(data)
@@ -45,6 +77,8 @@ def main() -> int:
     args = p.parse_args()
 
     RAW.mkdir(parents=True, exist_ok=True)
+    JGA_DIR.mkdir(parents=True, exist_ok=True)
+    failed: list[str] = []
     for name, url in SOURCES.items():
         dest = RAW / name
         if dest.exists() and not args.force:
@@ -55,8 +89,21 @@ def main() -> int:
             print(f"ok    {name}  ({size:,} bytes)")
         except Exception as e:
             print(f"FAIL  {name}: {e}", file=sys.stderr)
-            return 1
-    return 0
+            failed.append(name)
+    for name, spec in JGA_SOURCES.items():
+        dest = JGA_DIR / name
+        if dest.exists() and not args.force:
+            print(f"skip  jga/{name}  ({dest.stat().st_size:,} bytes already on disk)")
+            continue
+        try:
+            size = download(spec["url"], dest, cookie=spec.get("cookie", ""))
+            print(f"ok    jga/{name}  ({size:,} bytes)")
+        except Exception as e:
+            # JGA sources are best-effort — if a company's site is down or
+            # behind an unrecognized gate, we proceed without their data
+            # rather than failing the whole pipeline.
+            print(f"WARN  jga/{name}: {e}", file=sys.stderr)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

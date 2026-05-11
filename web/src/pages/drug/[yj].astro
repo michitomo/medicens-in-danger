@@ -70,11 +70,25 @@ const akDesc: Record<string, string> = {
   </ul>
 
   <h2>原薬の原産国</h2>
-  <p class="origin-unknown">
-    {drug.is_innovator
-      ? "⚠️ 先発品のため、原薬製造国は原則として一般公開されていません（営業秘密扱い）。"
-      : "ℹ️ 当サイトはまだ JGA（日本ジェネリック製薬協会）会員各社の自主公開データを取り込んでいません。次回更新で順次対応します。"}
-  </p>
+  {drug.api_origin && drug.api_origin.length > 0 ? (
+    <ul class="origins">
+      {drug.api_origin.map((o: any) => (
+        <li>
+          <span class="origin-company">{o.company}</span> 開示:
+          {o.countries.map((c: string, i: number) => (
+            <span class={`flag origin-flag origin-${o.country_iso[i]}`}>{c}</span>
+          ))}
+          <a class="cite" href={o.source_url} target="_blank" rel="noopener">出典 ({o.disclosed_at})</a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="origin-unknown">
+      {drug.is_innovator
+        ? "⚠️ 先発品のため、原薬製造国は原則として一般公開されていません（営業秘密扱い）。"
+        : "ℹ️ この製造販売業者は JGA 自主公開リストに参加していない、または当サイトが取り込み済みの5社（沢井・高田・鶴原・全星・キョーリン）に含まれていません。"}
+    </p>
+  )}
   <p class="muted">
     参考: <a href="https://www.jga.gr.jp/medical/information.html" target="_blank" rel="noopener">JGA 原薬製造国情報の自主的な公開の状況</a>
   </p>
@@ -121,6 +135,25 @@ const akDesc: Record<string, string> = {
     border-radius: 6px;
     color: #92400e;
   }
+  ul.origins { list-style: none; padding: 0; }
+  ul.origins li {
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--info);
+    background: #f8fafc;
+    margin-bottom: 0.5rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .origin-company { font-weight: 600; margin-right: 0.5rem; }
+  .origin-flag { margin: 0 0.25rem; }
+  .origin-JP { background: #dcfce7; color: #166534; }
+  .origin-CN { background: #fecaca; color: #991b1b; }
+  .origin-IN { background: #fed7aa; color: #9a3412; }
+  .origin-KR { background: #e0e7ff; color: #3730a3; }
+  .origin-IT, .origin-ES, .origin-FR, .origin-DE,
+  .origin-GB, .origin-NL, .origin-CH, .origin-IE,
+  .origin-AT, .origin-HU, .origin-PL, .origin-CZ,
+  .origin-PT, .origin-GR, .origin-RO, .origin-HR { background: #dbeafe; color: #1e40af; }
+  .origin-US, .origin-CA, .origin-MX, .origin-BR, .origin-AR { background: #fef3c7; color: #92400e; }
   ul.sources { font-size: 0.85rem; }
   .disclaimer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 </style>
