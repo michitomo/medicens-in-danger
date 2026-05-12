@@ -2,17 +2,21 @@
 
 Idempotent: skips files that already exist locally unless --force is given.
 JGA sources need a browser-like User-Agent and sometimes a 医療関係者 cookie.
+form1 sources are scraped from the MHLW index page (02_00001.html).
 """
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
+from urllib.parse import quote, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 JGA_DIR = RAW / "jga"
+FORM1_DIR = RAW / "form1"
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
@@ -36,7 +40,7 @@ SOURCES: dict[str, str] = {
 
     # 医療用医薬品供給状況 (月次 Excel, 全16,000品目超)
     # Hub: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html
-    "kyokyu_jokyo.xlsx": "https://www.mhlw.go.jp/content/10800000/260508iyakuhinkyoukyu.xlsx",
+    "kyokyu_jokyo.xlsx": "https://www.mhlw.go.jp/content/10800000/260512iyakuhinkyoukyu.xlsx",
 }
 
 # JGA member companies — self-disclosed API country-of-origin tables.
@@ -65,24 +69,69 @@ JGA_SOURCES: dict[str, dict[str, str]] = {
 }
 
 
+def _encode_url(url: str) -> str:
+    """Percent-encode non-ASCII characters in the URL path/query (host is kept as-is)."""
+    parts = urlsplit(url)
+    safe_path = quote(parts.path, safe="/:@!$&'()*+,;=")
+    safe_query = quote(parts.query, safe="=&+%")
+    return urlunsplit(parts._replace(path=safe_path, query=safe_query))
+
+
 def download(url: str, dest: Path, cookie: str = "") -> int:
     headers = {"User-Agent": UA}
     if cookie:
         headers["Cookie"] = cookie
-    req = Request(url, headers=headers)
+    req = Request(_encode_url(url), headers=headers)
     with urlopen(req, timeout=60) as r:
         data = r.read()
     dest.write_bytes(data)
     return len(data)
 
 
+def _fetch_form1(force: bool) -> None:
+    """Build form1 index (if needed) then download all direct xlsx files."""
+    import sys as _sys
+    sys.path.insert(0, str(Path(__file__).parent))
+    from fetch_form1_index import scrape, FORM1_DIR as _FD
+
+    _FD.mkdir(parents=True, exist_ok=True)
+    index_path = _FD / "_index.json"
+
+    if not index_path.exists() or force:
+        print("→ Scraping MHLW form1 index ...")
+        entries = scrape(follow_pages=True)
+        direct = sum(1 for e in entries if e["form1_direct"])
+        print(f"   {len(entries)} companies  ({direct} with downloadable xlsx)")
+        index_path.write_text(
+            json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    else:
+        entries = json.loads(index_path.read_text("utf-8"))
+        print(f"   form1 index: {len(entries)} entries (cached; use --force to refresh)")
+
+    for entry in entries:
+        if not entry.get("form1_direct") or not entry.get("form1_local"):
+            continue
+        dest = _FD / entry["form1_local"]
+        if dest.exists() and not force:
+            print(f"skip  form1/{entry['form1_local']}  ({dest.stat().st_size:,} bytes)")
+            continue
+        try:
+            size = download(entry["form1_url"], dest)
+            print(f"ok    form1/{entry['form1_local']}  ({size:,} bytes)")
+        except Exception as e:
+            print(f"WARN  form1/{entry['form1_local']}: {e}", file=sys.stderr)
+
+
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--force", action="store_true", help="redownload existing files")
+    p.add_argument("--no-form1", action="store_true", help="skip form1 download step")
     args = p.parse_args()
 
     RAW.mkdir(parents=True, exist_ok=True)
     JGA_DIR.mkdir(parents=True, exist_ok=True)
+    FORM1_DIR.mkdir(parents=True, exist_ok=True)
     failed: list[str] = []
     for name, url in SOURCES.items():
         dest = RAW / name
@@ -104,10 +153,13 @@ def main() -> int:
             size = download(spec["url"], dest, cookie=spec.get("cookie", ""))
             print(f"ok    jga/{name}  ({size:,} bytes)")
         except Exception as e:
-            # JGA sources are best-effort — if a company's site is down or
-            # behind an unrecognized gate, we proceed without their data
-            # rather than failing the whole pipeline.
+            # JGA sources are best-effort
             print(f"WARN  jga/{name}: {e}", file=sys.stderr)
+
+    if not args.no_form1:
+        print("→ Downloading MHLW form1 files ...")
+        _fetch_form1(args.force)
+
     return 1 if failed else 0
 
 

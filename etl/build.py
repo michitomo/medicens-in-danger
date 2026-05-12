@@ -19,7 +19,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from normalize import nfkc, normalize_generic, normalize_generic_loose, normalize_strength
+from normalize import nfkc, normalize_company, normalize_generic, normalize_generic_loose, normalize_strength
 from parse_yakka import parse_all as parse_yakka_all
 from parse_flags import (
     parse_antei_kakuho,
@@ -31,6 +31,7 @@ from parse_flags import (
     parse_saitei_yakka_r7,
 )
 from parse_jga import parse_all as parse_jga_all
+from parse_form1 import parse_all as parse_form1_all
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "web" / "public" / "data"
@@ -73,6 +74,11 @@ SOURCES: dict[str, dict[str, str]] = {
         "label": "薬価基準収載品目リスト (令和8年3月18日適用)",
         "url": "https://www.mhlw.go.jp/topics/2025/04/tp20250401-01.html",
         "issued": "2026-03",
+    },
+    "form1_index": {
+        "label": "後発品の安定供給に関連する情報の公表（厚労省リンク集・様式1）",
+        "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/02_00001.html",
+        "issued": "2024-06",
     },
     "jga_index": {
         "label": "JGA 原薬製造国情報の自主的な公開の状況",
@@ -123,6 +129,10 @@ def build() -> None:
     print("→ Parsing 供給状況報告 ...")
     kyokyu = parse_kyokyu_jokyo()
     print(f"   kyokyu_jokyo shortage rows: {len(kyokyu)}")
+
+    print("→ Parsing 様式1 (MHLW form1) API origin tables ...")
+    form1 = parse_form1_all()
+    print(f"   form1 total rows: {len(form1)}")
 
     print("→ Parsing JGA member-company API origin tables ...")
     jga = parse_jga_all()
@@ -281,13 +291,52 @@ def build() -> None:
             drug_flags[yj]["supply_resolution"] = r["resolution"]
         match_stats["kyokyu_matched"] += 1
 
-    # ───── Join JGA records to yakka ───────────────────────────────
+    # ───── Join form1 records (primary source) ────────────────────
+    # form1 records always carry YJ codes (all companies, not just Sawai).
+    # Track (yj_code, normalized_company) to avoid double-counting with JGA.
+    form1_covered: set[tuple[str, str]] = set()
+    form1_unmatched: list[dict] = []
+
+    for r in form1:
+        target_yj: str | None = r.get("yj_code")
+        if not target_yj:
+            hits = by_brand.get((nfkc(r["brand_name"]),), [])
+            if hits:
+                target_yj = hits[0]["yj_code"]
+                match_stats["form1_match_by_brand"] += 1
+            else:
+                form1_unmatched.append(r)
+                match_stats["form1_unmatched"] += 1
+                continue
+        else:
+            match_stats["form1_match_by_yj"] += 1
+
+        if target_yj not in {row["yj_code"] for row in yakka}:
+            form1_unmatched.append(r)
+            match_stats["form1_unmatched"] += 1
+            continue
+
+        cov_key = (target_yj, normalize_company(r["company"]))
+        if cov_key in form1_covered:
+            continue  # same (drug, company) already added from another file
+        form1_covered.add(cov_key)
+        drug_origins[target_yj].append({
+            "company":          r["company"],
+            "countries":        r["countries"],
+            "country_iso":      r["country_iso"],
+            "notes":            r.get("notes", []),
+            "manufacturer":     r.get("manufacturer", ""),
+            "source_url":       r["source_url"],
+            "disclosed_at":     r["disclosed_at"],
+            "disclosure_type":  "form1",
+        })
+
+    # ───── Join JGA records (fallback) ────────────────────────────
+    # Skip any (yj, company) pair already covered by form1.
     jga_unmatched: list[dict] = []
     for r in jga:
-        target_yj: str | None = None
-        # Sawai ships the YJ directly.
-        if r.get("yj_code"):
-            target_yj = r["yj_code"]
+        target_yj = r.get("yj_code")
+        if target_yj:
             match_stats["jga_match_by_yj"] += 1
         else:
             hits = by_brand.get((nfkc(r["brand_name"]),), [])
@@ -298,13 +347,20 @@ def build() -> None:
                 jga_unmatched.append(r)
                 match_stats["jga_unmatched"] += 1
                 continue
+
+        if (target_yj, normalize_company(r["company"])) in form1_covered:
+            match_stats["jga_superseded_by_form1"] += 1
+            continue
+
         drug_origins[target_yj].append({
-            "company": r["company"],
-            "countries": r["countries"],
-            "country_iso": r["country_iso"],
-            "notes": r.get("notes", []),
-            "source_url": r["source_url"],
-            "disclosed_at": r["disclosed_at"],
+            "company":          r["company"],
+            "countries":        r["countries"],
+            "country_iso":      r["country_iso"],
+            "notes":            r.get("notes", []),
+            "manufacturer":     "",
+            "source_url":       r["source_url"],
+            "disclosed_at":     r["disclosed_at"],
+            "disclosure_type":  "jga",
         })
 
     # ───── Emit drugs.json (yakka + flags + origins) ───────────────
@@ -393,6 +449,7 @@ def build() -> None:
             "futasaisan_r7": len(f_r7),
             "kisoteki_r7":   len(kis),
             "antei_kakuho":  len(ak),
+            "form1":         len(form1),
             "jga":           len(jga),
             "kyokyu_jokyo":  len(kyokyu),
         },
@@ -406,6 +463,7 @@ def build() -> None:
         json.dumps(stats, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    unmatched["form1"] = form1_unmatched
     unmatched["jga"] = jga_unmatched
     unmatched["kyokyu_jokyo"] = kyokyu_unmatched
     (DIST / "unmatched.json").write_text(
