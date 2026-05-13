@@ -32,6 +32,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 FORM1_DIR = ROOT / "data" / "raw" / "form1"
+INDEX_PATH = ROOT / "etl" / "form1_index.json"
 
 MHLW_INDEX = (
     "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/"
@@ -198,9 +199,8 @@ def main() -> int:
     args = p.parse_args()
 
     FORM1_DIR.mkdir(parents=True, exist_ok=True)
-    index_path = FORM1_DIR / "_index.json"
 
-    if index_path.exists() and not args.force:
+    if INDEX_PATH.exists() and not args.force:
         print(f"skip  _index.json already exists (use --force to re-scrape)")
         return 0
 
@@ -209,10 +209,10 @@ def main() -> int:
     direct = sum(1 for e in entries if e["form1_direct"])
     print(f"Found {len(entries)} companies  ({direct} with downloadable xlsx)")
 
-    index_path.write_text(
+    INDEX_PATH.write_text(
         json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"Saved → {index_path}")
+    print(f"Saved → {INDEX_PATH}")
     return 0
 
 

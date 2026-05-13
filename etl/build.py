@@ -32,6 +32,7 @@ from parse_flags import (
 )
 from parse_jga import parse_all as parse_jga_all
 from parse_form1 import parse_all as parse_form1_all
+from parse_form1_pdf import parse_all as parse_form1_pdf_all
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "web" / "public" / "data"
@@ -132,6 +133,10 @@ def build() -> None:
 
     print("→ Parsing 様式1 (MHLW form1) API origin tables ...")
     form1 = parse_form1_all()
+    print(f"   form1 xlsx rows: {len(form1)}")
+    form1_pdf = parse_form1_pdf_all()
+    print(f"   form1 pdf  rows: {len(form1_pdf)}")
+    form1 = form1 + form1_pdf
     print(f"   form1 total rows: {len(form1)}")
 
     print("→ Parsing JGA member-company API origin tables ...")
@@ -328,7 +333,7 @@ def build() -> None:
             "manufacturer":     r.get("manufacturer", ""),
             "source_url":       r["source_url"],
             "disclosed_at":     r["disclosed_at"],
-            "disclosure_type":  "form1",
+            "disclosure_type":  r.get("disclosure_type", "form1"),
         })
 
     # ───── Join JGA records (fallback) ────────────────────────────

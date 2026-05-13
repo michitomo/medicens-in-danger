@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 JGA_DIR = RAW / "jga"
 FORM1_DIR = RAW / "form1"
+INDEX_PATH = ROOT / "etl" / "form1_index.json"
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
@@ -89,24 +90,24 @@ def download(url: str, dest: Path, cookie: str = "") -> int:
 
 
 def _fetch_form1(force: bool) -> None:
-    """Build form1 index (if needed) then download all direct xlsx files."""
+    """Build form1 index (if needed), download all direct xlsx and PDF files."""
     import sys as _sys
     sys.path.insert(0, str(Path(__file__).parent))
     from fetch_form1_index import scrape, FORM1_DIR as _FD
 
     _FD.mkdir(parents=True, exist_ok=True)
-    index_path = _FD / "_index.json"
 
-    if not index_path.exists() or force:
+    if not INDEX_PATH.exists() or force:
         print("→ Scraping MHLW form1 index ...")
         entries = scrape(follow_pages=True)
         direct = sum(1 for e in entries if e["form1_direct"])
-        print(f"   {len(entries)} companies  ({direct} with downloadable xlsx)")
-        index_path.write_text(
+        pdf_entries = sum(1 for e in entries if e.get("form1_pdf_url"))
+        print(f"   {len(entries)} companies  ({direct} with downloadable xlsx, {pdf_entries} with PDF)")
+        INDEX_PATH.write_text(
             json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8"
         )
     else:
-        entries = json.loads(index_path.read_text("utf-8"))
+        entries = json.loads(INDEX_PATH.read_text("utf-8"))
         print(f"   form1 index: {len(entries)} entries (cached; use --force to refresh)")
 
     for entry in entries:
@@ -121,6 +122,23 @@ def _fetch_form1(force: bool) -> None:
             print(f"ok    form1/{entry['form1_local']}  ({size:,} bytes)")
         except Exception as e:
             print(f"WARN  form1/{entry['form1_local']}: {e}", file=sys.stderr)
+
+    pdf_count = 0
+    for entry in entries:
+        if not entry.get("form1_pdf_url") or not entry.get("form1_pdf_local"):
+            continue
+        dest = _FD / entry["form1_pdf_local"]
+        if dest.exists() and not force:
+            pdf_count += 1
+            continue
+        try:
+            size = download(entry["form1_pdf_url"], dest)
+            print(f"ok    form1/{entry['form1_pdf_local']}  ({size:,} bytes)")
+            pdf_count += 1
+        except Exception as e:
+            print(f"WARN  form1/{entry['form1_pdf_local']}: {e}", file=sys.stderr)
+    if pdf_count:
+        print(f"   form1 PDFs: {pdf_count} downloaded/skipped")
 
 
 def main() -> int:
