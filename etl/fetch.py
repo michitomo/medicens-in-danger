@@ -40,9 +40,15 @@ SOURCES: dict[str, str] = {
     "antei_kakuho.pdf": "https://www.mhlw.go.jp/content/10807000/000785498.pdf",
 
     # 医療用医薬品供給状況 (月次 Excel, 全16,000品目超)
-    # Hub: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html
-    "kyokyu_jokyo.xlsx": "https://www.mhlw.go.jp/content/10800000/260512iyakuhinkyoukyu.xlsx",
+    # URL changes monthly — use auto-discovery from the hub page.
+    "kyokyu_jokyo.xlsx": "AUTO",
 }
+
+# MHLW hub page for supply situation data (used to discover latest Excel URL).
+KYOKYU_HUB = (
+    "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/"
+    "kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html"
+)
 
 # JGA member companies — self-disclosed API country-of-origin tables.
 # Some sites gate the PDF behind a "medical pro" cookie.
@@ -68,6 +74,26 @@ JGA_SOURCES: dict[str, dict[str, str]] = {
         "cookie": "",
     },
 }
+
+
+def _discover_kyokyu_url() -> str:
+    """Discover the latest supply-situation Excel URL from the MHLW hub page.
+
+    The filename changes every month (e.g. 260512 → 260703 → …), so we
+    scrape the hub page to avoid a hardcoded URL that goes stale.
+    """
+    import re
+
+    req = Request(KYOKYU_HUB, headers={"User-Agent": UA})
+    with urlopen(req, timeout=30) as r:
+        html = r.read().decode("utf-8")
+    m = re.search(r'/content/10800000/260\d{3}iyakuhinkyoukyu\.xlsx', html)
+    if not m:
+        raise RuntimeError(
+            "Could not find supply situation Excel URL on MHLW hub page; "
+            f"check {KYOKYU_HUB}"
+        )
+    return f"https://www.mhlw.go.jp{m.group()}"
 
 
 def _encode_url(url: str) -> str:
@@ -151,13 +177,22 @@ def main() -> int:
     JGA_DIR.mkdir(parents=True, exist_ok=True)
     FORM1_DIR.mkdir(parents=True, exist_ok=True)
     failed: list[str] = []
-    for name, url in SOURCES.items():
+    for name, url_or_marker in SOURCES.items():
         dest = RAW / name
         if dest.exists() and not args.force:
             print(f"skip  {name}  ({dest.stat().st_size:,} bytes already on disk)")
             continue
+        # Auto-discover supply-situation URL (changes monthly)
+        if url_or_marker == "AUTO":
+            try:
+                url_or_marker = _discover_kyokyu_url()
+                print(f"→ discovered supply-situation URL: {url_or_marker}")
+            except Exception as e:
+                print(f"FAIL  {name}: {e}", file=sys.stderr)
+                failed.append(name)
+                continue
         try:
-            size = download(url, dest)
+            size = download(url_or_marker, dest)
             print(f"ok    {name}  ({size:,} bytes)")
         except Exception as e:
             print(f"FAIL  {name}: {e}", file=sys.stderr)

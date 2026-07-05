@@ -3,9 +3,7 @@
     "company": "ILS株式会社",
     "form1_url": "http://www.ils.co.jp/pharmaceutical/product/entrance/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "http://www.ils.co.jp/_assets/wp-content/uploads/2026/04/supply-01-260417.pdf",
-    "form1_pdf_local": "ILS株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "iNova Pharmaceuticals Japan株式会社",
@@ -17,12 +15,10 @@
     "company": "アグサジャパン株式会社",
     "form1_url": "https://www.agsa.co.jp/Generic/index.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.agsa.co.jp/documents/001.pdf?260401",
-    "form1_pdf_local": "アグサジャパン株式会社_form1.pdf"
+    "form1_local": null
   },
   {
-    "company": "旭化成ファーマ株式会社",
+    "company": "旭化成セラピューティクス株式会社",
     "form1_url": "https://akp-pharma-digital.com/products/list/7573",
     "form1_direct": false,
     "form1_local": null
@@ -31,23 +27,13 @@
     "company": "あすか製薬株式会社",
     "form1_url": "https://www.aska-pharma.co.jp/iryouiyaku/lp/anteikyokyu/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.aska-pharma.co.jp/iryouiyaku/lp/filedownload.php?name=7af7f3f145e26ba5c544a437f79a3c0c.pdf",
-    "form1_pdf_local": "あすか製薬株式会社_form1.pdf"
-  },
-  {
-    "company": "アムジェン株式会社",
-    "form1_url": "https://www.amgenpro.jp/-/media/Themes/Amgen/amgenpro-jp/amgenpro-jp/pdf/bevacizumab/bevacizumab_AKK_form.pdf",
-    "form1_direct": false,
     "form1_local": null
   },
   {
     "company": "あゆみ製薬株式会社",
     "form1_url": "https://www.ayumi-pharma.com/medical/stable-supply/index.php",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.ayumi-pharma.com/medical/stable-supply/pdf/stable-supply-01.pdf?20260415",
-    "form1_pdf_local": "あゆみ製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "アルフレッサファーマ株式会社",
@@ -57,33 +43,25 @@
   },
   {
     "company": "池田薬品工業株式会社",
-    "form1_url": "https://www.mhlw.go.jp/content/10800000/001484906.xlsx",
-    "form1_direct": true,
-    "form1_local": "池田薬品工業株式会社_form1.xlsx"
+    "form1_url": "https://ikedayakuhin.co.jp/wps/wp-content/uploads/2026/06/9ee1bffd54946c8628f5773984f8ce1d-1.pdf",
+    "form1_direct": false,
+    "form1_local": null
   },
   {
     "company": "今津薬品工業株式会社",
-    "form1_url": "https://www.mhlw.go.jp/content/10800000/001591926.xlsx",
-    "form1_direct": true,
-    "form1_local": "今津薬品工業株式会社_form1.xlsx"
+    "form1_url": "https://www.imazu-chemical.co.jp/iyakuhin_anteikyoukyu.pdf",
+    "form1_direct": false,
+    "form1_local": null
   },
   {
     "company": "岩城製薬株式会社",
     "form1_url": "https://www.iwakiseiyaku.co.jp/supply_system.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.iwakiseiyaku.co.jp/dcms_media/other/form01_202512.pdf",
-    "form1_pdf_local": "岩城製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "ヴィアトリス・ヘルスケア合同会社",
-    "form1_url": "https://www.viatris-e-channel.com/viatris-products/di/other/assetfile/drug_code_20260511.xlsx",
-    "form1_direct": true,
-    "form1_local": "ヴィアトリス_ヘルスケア合同会社_form1.xlsx"
-  },
-  {
-    "company": "エイワイファーマ株式会社",
-    "form1_url": "http://www.aypharma.co.jp/products/",
+    "form1_url": "https://www.viatris-e-channel.com/viatris-products/di/other/",
     "form1_direct": false,
     "form1_local": null
   },
@@ -115,25 +93,19 @@
     "company": "大蔵製薬株式会社",
     "form1_url": "https://www.meiji-seika-pharma.co.jp/ohkuraseiyaku/Medical_drugs/gssg/index.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.meiji-seika-pharma.co.jp/ohkuraseiyaku/Medical_drugs/gssg/gssg1/pdf/gssg1_b.pdf",
-    "form1_pdf_local": "大蔵製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "オオサキメディカル株式会社",
     "form1_url": "https://www.osakimedical.co.jp/stablesupply/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.osakimedical.co.jp/stablesupply/pdf/stablesupply_style_01_2025.pdf",
-    "form1_pdf_local": "オオサキメディカル株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "株式会社大塚製薬工場",
     "form1_url": "https://www.otsukakj.jp/med_nutrition/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.otsukakj.jp/med_nutrition/news/upload/57e4e2c0f5f5ae896455b52f504238e9.pdf",
-    "form1_pdf_local": "株式会社大塚製薬工場_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "大原薬品工業株式会社",
@@ -163,25 +135,19 @@
     "company": "科研ファルマ株式会社",
     "form1_url": "https://www.kaken-pharma.co.jp/medical/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.kaken-pharma.co.jp/pdf/youshiki1_20260415_1.pdf",
-    "form1_pdf_local": "科研ファルマ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "兼一薬品工業株式会社",
     "form1_url": "http://www.kaneichiyk.co.jp/general_hp/pdf/supply.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "http://www.kaneichiyk.co.jp/general_hp/pdf/supply.pdf",
-    "form1_pdf_local": "兼一薬品工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "キッセイ薬品工業株式会社",
     "form1_url": "https://med.kissei.co.jp/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://med.kissei.co.jp/top_information/antei-y1_202406.pdf",
-    "form1_pdf_local": "キッセイ薬品工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "救急薬品工業株式会社",
@@ -191,41 +157,33 @@
   },
   {
     "company": "共創未来ファーマ株式会社",
-    "form1_url": "https://www.kyosomirai-p.co.jp/wp-content/uploads/2026/04/supply-01_2604.xlsx",
-    "form1_direct": true,
-    "form1_local": "共創未来ファーマ株式会社_form1.xlsx"
+    "form1_url": "https://www.kyosomirai-p.co.jp/medical/supply/",
+    "form1_direct": false,
+    "form1_local": null
   },
   {
     "company": "京都薬品工業株式会社",
     "form1_url": "http://www.kyoto-pharm.co.jp/products/generic.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.kyoto-pharm.co.jp/images/generic/KyotoPharm_generic-supply01.pdf",
-    "form1_pdf_local": "京都薬品工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "杏林製薬株式会社",
     "form1_url": "https://www.kyorin-pharm.co.jp/prodinfo/generic/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.kyorin-pharm.co.jp/prodinfo/generic/pdf/anteikyoukyuu_youshiki1_202604.pdf",
-    "form1_pdf_local": "杏林製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "協和キリン富士フイルムバイオロジクス株式会社",
     "form1_url": "https://fujifilmkyowakirin-biologics.com/ja/med/confirmmed.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://fujifilmkyowakirin-biologics.com/ja/med/pack/pdf/article_260410_01.pdf",
-    "form1_pdf_local": "協和キリン富士フイルムバイオロジクス株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "協和キリンフロンティア株式会社",
     "form1_url": "https://www.kyowa-kirin-frontier.com/for-medical/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.kyowa-kirin-frontier.com/for-medical/pdf/Information-stablesupply-01.pdf",
-    "form1_pdf_local": "協和キリンフロンティア株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "共和薬品工業株式会社",
@@ -243,13 +201,11 @@
     "company": "株式会社ケミックス",
     "form1_url": "https://www.chemixjp.co.jp/medical/supply/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.chemixjp.co.jp/chemixwp/wp-content/uploads/2025/04/7491a46d9e4ce7a23ffaf089217f5e6b.pdf",
-    "form1_pdf_local": "株式会社ケミックス_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "健栄製薬株式会社",
-    "form1_url": "https://safe.menlosecurity.com/doc/docview/viewer/docN4AFB8C79C501f2f21b68da399a4882fc12c37b80d91f8b150cc7258ff39ef41e5dd1278f0951",
+    "form1_url": "https://www.kenei-pharm.com/cms/wp-content/uploads/2026/04/ab590e9b47a152914449ca17247d0829.pdf",
     "form1_direct": false,
     "form1_local": null
   },
@@ -263,13 +219,11 @@
     "company": "コーアバイオテックベイ株式会社",
     "form1_url": "http://www.biotechbay.jp/med/supply.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "http://www.biotechbay.jp/med/supply/form01_2025.pdf",
-    "form1_pdf_local": "コーアバイオテックベイ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "皇漢堂製薬株式会社",
-    "form1_url": "https://www.kokando.co.jp/pdf/medical_supplies_product_information/anteikyokyu25.4.pdf",
+    "form1_url": "https://www.kokando.co.jp/wp/wp-content/uploads/2026/02/%E5%BE%8C%E7%99%BA%E5%93%81%E3%81%AE%E5%AE%89%E5%AE%9A%E4%BE%9B%E7%B5%A6%E3%81%AB%E9%96%A2%E9%80%A3%E3%81%99%E3%82%8B%E5%85%AC%E8%A1%A8%E6%83%85%E5%A0%B1%EF%BC%882026.04%EF%BC%89.pdf",
     "form1_direct": false,
     "form1_local": null
   },
@@ -277,37 +231,29 @@
     "company": "興和株式会社",
     "form1_url": "https://medical.kowa.co.jp/product/stable_supply",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://medical.kowa.co.jp/asset/pdf/ge/stable_supply_system1.pdf",
-    "form1_pdf_local": "興和株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "興和AGファーマ株式会社",
     "form1_url": "https://kowaagpharma.co.jp/medical/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://kowaagpharma.co.jp/effort/pdf/stable_supply1.pdf",
-    "form1_pdf_local": "興和AGファーマ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "小財家興産株式会社",
     "form1_url": "https://www.kozaike-pharma.co.jp/information/medical/confirmation/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.kozaike-pharma.co.jp/file/levocetirizine_01.pdf",
-    "form1_pdf_local": "小財家興産株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "小堺製薬株式会社",
     "form1_url": "https://www.kozakai-pharm.co.jp/medical/minasama.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.kozakai-pharm.co.jp/pdf/youshiki1.pdf",
-    "form1_pdf_local": "小堺製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "寿製薬株式会社",
-    "form1_url": "https://www.kotobuki-pharm.co.jp/prs2/wp-content/uploads/kotobuki_kouhatsuhinanteikyoukyuu_1.xlsx",
+    "form1_url": "https://www.kotobuki-pharm.co.jp/prs2/wp-content/uploads/antei_kyokyu_1.xlsx",
     "form1_direct": true,
     "form1_local": "寿製薬株式会社_form1.xlsx"
   },
@@ -315,25 +261,19 @@
     "company": "小西製薬株式会社",
     "form1_url": "https://www.mhlw.go.jp/content/10800000/001498411.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.mhlw.go.jp/content/10800000/001498411.pdf",
-    "form1_pdf_local": "小西製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "佐藤製薬株式会社",
     "form1_url": "https://www.sato-seiyaku.co.jp/company/business/ethical/generic_supply/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.sato-seiyaku.co.jp/company/assets/pdf/2026_1_style1.pdf",
-    "form1_pdf_local": "佐藤製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "佐藤薬品工業株式会社",
     "form1_url": "https://www.sato-yakuhin.co.jp/generic",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.sato-yakuhin.co.jp/pdf/format01.pdf",
-    "form1_pdf_local": "佐藤薬品工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "サノフィ株式会社",
@@ -361,27 +301,21 @@
   },
   {
     "company": "サンケミファ株式会社",
-    "form1_url": "http://3maru.co.jp/sanchemipha/products-1.html",
+    "form1_url": "http://www.3maru.co.jp/products-1.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "http://3maru.co.jp/pkobo_news/upload/20-0link_file.pdf",
-    "form1_pdf_local": "サンケミファ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "参天アイケア株式会社",
     "form1_url": "https://www.santen.co.jp/medical-channel/di/information/DJ233_information.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.santen.co.jp/medical-channel/di/information/DJ234_information.pdf",
-    "form1_pdf_local": "参天アイケア株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "参天製薬株式会社",
     "form1_url": "https://www.santen.co.jp/medical-channel/di/information/DJ233_information.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.santen.co.jp/medical-channel/di/information/DJ234_information.pdf",
-    "form1_pdf_local": "参天製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "サンド株式会社",
@@ -399,9 +333,7 @@
     "company": "サンファーマ株式会社",
     "form1_url": "https://jp.sunpharma.com/medicalmedicines/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://jp.sunpharma.com/assets/file/medicalmedicines/top/info_safety_20260401_01.pdf",
-    "form1_pdf_local": "サンファーマ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "三友薬品株式会社",
@@ -417,15 +349,13 @@
   },
   {
     "company": "GEヘルスケアファーマ株式会社",
-    "form1_url": "https://www.gehealthcare.co.jp/-/jssmedia/files/japan/products/pharma/information/2025/gehpl-gdm-supply-information-20251007.pdf?rev=3b65d829988d49f695e0f141237a86ae&hash=6CB9DCF636C784D16CBB1BAF2FE8E2C8",
+    "form1_url": "https://landing1.gehealthcare.com/Pharma_temporary_information.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.gehealthcare.co.jp/-/jssmedia/files/japan/products/pharma/information/2025/gehpl-gdm-supply-information-20251007.pdf?rev=3b65d829988d49f695e0f141237a86ae&hash=6CB9DCF636C784D16CBB1BAF2FE8E2C8",
-    "form1_pdf_local": "GEヘルスケアファーマ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "JCRファーマ株式会社",
-    "form1_url": "https://www.jcrpharm.co.jp/medical/supply.html",
+    "form1_url": "https://www.jcrpharm.co.jp/medical/supply/",
     "form1_direct": false,
     "form1_local": null
   },
@@ -433,17 +363,13 @@
     "company": "シー・エイチ・オー新薬株式会社",
     "form1_url": "https://www.cho-shinyaku.co.jp/drug/supply.php",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.cho-shinyaku.co.jp/pdf_doc/supply1_2604.pdf",
-    "form1_pdf_local": "シー_エイチ_オー新薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "株式会社ジーシー昭和薬品",
     "form1_url": "https://www.gc-showayakuhin.com/medical/stable-supply.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.gc-showayakuhin.com/medical/stable-supply/stable-supply-01_ono_202604.pdf",
-    "form1_pdf_local": "株式会社ジーシー昭和薬品_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "ジェイドルフ製薬株式会社",
@@ -453,7 +379,7 @@
   },
   {
     "company": "シオエ製薬株式会社",
-    "form1_url": "https://www.sioe-pharm.co.jp/storage/medical/anteikyokyu.pdf",
+    "form1_url": "https://www.sioe-pharm.co.jp/medical/anteikyokyu",
     "form1_direct": false,
     "form1_local": null
   },
@@ -461,27 +387,11 @@
     "company": "シオノギファーマ株式会社",
     "form1_url": "https://www.shionogi-ph.co.jp/medical_information.html?_gl=1*8m1wbn*_ga*MTkyNTg4NjQ1OC4xNzA1MDM2OTc3*_ga_7E6DT7G4BV*MTcxOTUzMTQ2Mi4xMjEuMS4xNzE5NTMxNDY0LjU4LjAuMA",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.shionogi-ph.co.jp/content/dam/sph/jp/introduction/medical_information/youshiki-1.pdf",
-    "form1_pdf_local": "シオノギファーマ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "シオノケミカル株式会社",
     "form1_url": "https://www.shiono.co.jp/shiono_db/",
-    "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.shiono.co.jp/shiono_db/_wp/wp-content/uploads/2025/11/19f87554fb000162f1ef5c4eb522ac9f.pdf",
-    "form1_pdf_local": "シオノケミカル株式会社_form1.pdf"
-  },
-  {
-    "company": "司生堂製薬株式会社",
-    "form1_url": null,
-    "form1_direct": false,
-    "form1_local": null
-  },
-  {
-    "company": "昭和製薬株式会社",
-    "form1_url": "http://www.showa-seiyaku.com/",
     "form1_direct": false,
     "form1_local": null
   },
@@ -501,17 +411,13 @@
     "company": "住友ファーマプロモ株式会社",
     "form1_url": "https://prm.sumitomo-pharma.co.jp/supply/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://prm.sumitomo-pharma.co.jp/wp-content/uploads/Y1_2025_4Q_smpp_supply.pdf",
-    "form1_pdf_local": "住友ファーマプロモ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "生化学工業株式会社",
     "form1_url": "https://www.seikagaku.co.jp/ja/medical/generic.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.seikagaku.co.jp/ja/medical/generic/main/0/teaserItems1/0/linkList/0/link/1kakuhinmoku.pdf",
-    "form1_pdf_local": "生化学工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "生晃栄養薬品株式会社",
@@ -523,33 +429,25 @@
     "company": "セオリアファーマ株式会社",
     "form1_url": "https://www.ceolia.co.jp/product/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.ceolia.co.jp/wp-content/uploads/2026/03/product_news_20260302.pdf",
-    "form1_pdf_local": "セオリアファーマ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "ゼリア新薬工業株式会社",
-    "form1_url": "https://www.mhlw.go.jp/content/10800000/001485031.pdf",
+    "form1_url": "https://medical.zeria.co.jp/di/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.mhlw.go.jp/content/10800000/001485031.pdf",
-    "form1_pdf_local": "ゼリア新薬工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "セルトリオン・ヘルスケア・ジャパン株式会社",
     "form1_url": "https://www.celltrionhealthcare.jp/products/media-center/press-release",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://cellhomeblobjpn.blob.core.windows.net/files-dev/mediapr/252817360525-8183f638-9d50-4ce6-bb15-27af54009fc3.pdf",
-    "form1_pdf_local": "セルトリオン_ヘルスケア_ジャパン株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "千寿製薬株式会社",
     "form1_url": "https://www.senju.co.jp/about/rp/supply/form_1.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.senju.co.jp/about/rp/supply/form_1.pdf",
-    "form1_pdf_local": "千寿製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "全星薬品工業株式会社",
@@ -561,9 +459,7 @@
     "company": "第一三共株式会社",
     "form1_url": "https://www.medicalcommunity.jp/products/news?cid=04&field_news_date_value=1",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.medicalcommunity.jp/pdf/genericmedicine.pdf",
-    "form1_pdf_local": "第一三共株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "第一三共エスファ株式会社",
@@ -575,9 +471,7 @@
     "company": "大興製薬株式会社",
     "form1_url": "https://www.daikosyk.co.jp/provide/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.daikosyk.co.jp/_wp/wp-content/uploads/2026/04/31edae0667dfc3358684e8841de1fbe6.pdf",
-    "form1_pdf_local": "大興製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "大成薬品工業株式会社",
@@ -589,9 +483,7 @@
     "company": "ダイト株式会社",
     "form1_url": "https://www.daitonet.co.jp/pdf/medical/pdf_medical_01.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.daitonet.co.jp/pdf/medical/pdf_medical_01.pdf",
-    "form1_pdf_local": "ダイト株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "大鵬薬品工業株式会社",
@@ -601,9 +493,9 @@
   },
   {
     "company": "高田製薬株式会社",
-    "form1_url": "https://www.takata-seiyaku.co.jp/medical/hs6nik000000fs94-att/Antei_youshiki_1.xlsx",
-    "form1_direct": true,
-    "form1_local": "高田製薬株式会社_form1.xlsx"
+    "form1_url": "https://www.takata-seiyaku.co.jp/medical/effort/index.html",
+    "form1_direct": false,
+    "form1_local": null
   },
   {
     "company": "高田ヘルスケアソリューションズ株式会社",
@@ -615,35 +507,31 @@
     "company": "株式会社タカミツ",
     "form1_url": "https://www.mhlw.go.jp/content/10800000/001500833.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.mhlw.go.jp/content/10800000/001500833.pdf",
-    "form1_pdf_local": "株式会社タカミツ_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "T‘sファーマ株式会社",
-    "form1_url": "https://www.med.ts-pharma.com/di-net/whats/w_20260414_TSP1.xlsx",
-    "form1_direct": true,
-    "form1_local": "T_sファーマ株式会社_form1.xlsx"
+    "form1_url": "https://www.med.ts-pharma.com/di-net/product/news/other/202406281700.html",
+    "form1_direct": false,
+    "form1_local": null
   },
   {
     "company": "T’s製薬株式会社",
-    "form1_url": "https://www.med.ts-pharma.com/di-net/whats/w_20260414_TSS1.xlsx",
-    "form1_direct": true,
-    "form1_local": "T_s製薬株式会社_form1.xlsx"
+    "form1_url": "https://www.med.ts-pharma.com/di-net//product/news/other/202406251757.html",
+    "form1_direct": false,
+    "form1_local": null
   },
   {
     "company": "辰巳化学株式会社",
-    "form1_url": "https://www.tatsumi-kagaku.com/file/stable_supply/24.xlsx?1778606896",
-    "form1_direct": true,
-    "form1_local": "辰巳化学株式会社_form1.xlsx"
+    "form1_url": "https://www.tatsumi-kagaku.com/public/info_medical/stable-supply.php",
+    "form1_direct": false,
+    "form1_local": null
   },
   {
     "company": "田辺ファーマ株式会社",
-    "form1_url": "https://www.mhlw.go.jp/content/10800000/001602760.pdf",
+    "form1_url": "https://www.mhlw.go.jp/content/10800000/001708320.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.mhlw.go.jp/content/10800000/001602760.pdf",
-    "form1_pdf_local": "田辺ファーマ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "長生堂製薬株式会社",
@@ -655,25 +543,19 @@
     "company": "鶴原製薬株式会社",
     "form1_url": "http://www.tsuruhara-seiyaku.co.jp/medical/member/stable_supply/index.php",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "http://www.tsuruhara-seiyaku.co.jp/medical/member/stable_supply/pdf/youshiki1.pdf",
-    "form1_pdf_local": "鶴原製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "テイカ製薬株式会社",
     "form1_url": "https://teika-products.jp/mdcAuth.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "http://teika-products.jp/pdf/gensan.pdf",
-    "form1_pdf_local": "テイカ製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "帝國製薬株式会社",
     "form1_url": "https://www.teikoku.co.jp/med_database/news/detail/204",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.teikoku.co.jp/med_database/editor/upload/202604201050198996oe0.pdf",
-    "form1_pdf_local": "帝國製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "テルモ株式会社",
@@ -709,61 +591,49 @@
     "company": "同仁医薬化工株式会社",
     "form1_url": "https://www.dojin-ph.co.jp/products/rx/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.dojin-ph.co.jp/wp/wp-content/themes/dojin/lib/pdf/rx_top/generic_202107.pdf?0201",
-    "form1_pdf_local": "同仁医薬化工株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "東菱薬品工業株式会社",
     "form1_url": "https://tobishipharm.com/medex/products3.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://tobishipharm.com/medex/product-detail/label/Label_202401_epalrestat_01_1.pdf",
-    "form1_pdf_local": "東菱薬品工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "東豊薬品株式会社",
     "form1_url": "https://tohoyakuhin.co.jp/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://tohoyakuhin.co.jp/news/densika.pdf",
-    "form1_pdf_local": "東豊薬品株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "東洋カプセル株式会社",
-    "form1_url": "https://www.toyo-cap1.com/ja/latest-information-on-product-documentation/416-20240629-anteikyokyu.html",
-    "form1_direct": false,
-    "form1_local": null
+    "form1_url": "https://toyo-cap1.com/images/japanese/iryoukankeisyanominasamahe/anteikyokyu/yoshiki1_v3.xlsx",
+    "form1_direct": true,
+    "form1_local": "東洋カプセル株式会社_form1.xlsx"
   },
   {
     "company": "東洋製薬化成株式会社",
     "form1_url": "https://toyo-pharma.com/medical/medisupply/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://toyo-pharma.com/corp/wp-content/themes/medical-theme/products/content/001_stable-supply202604.pdf",
-    "form1_pdf_local": "東洋製薬化成株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "東和薬品株式会社",
     "form1_url": "https://med.towayakuhin.co.jp/medical/product/supply_system.php",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=79285&t=0",
-    "form1_pdf_local": "東和薬品株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "株式会社トクホン",
     "form1_url": "https://www.tokuhon.co.jp/products/medical/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.tokuhon.co.jp/news/ge_stable_supply(1)_20260415.pdf",
-    "form1_pdf_local": "株式会社トクホン_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "中北薬品株式会社",
-    "form1_url": "https://www.nakakita.co.jp/product/iryokankei/geinfo/a260401.xlsx",
-    "form1_direct": true,
-    "form1_local": "中北薬品株式会社_form1.xlsx"
+    "form1_url": "https://www.nakakita.co.jp/product/iryokankei/geinfo.html",
+    "form1_direct": false,
+    "form1_local": null
   },
   {
     "company": "日医工株式会社",
@@ -787,13 +657,11 @@
     "company": "日興製薬株式会社",
     "form1_url": "https://www.nikko-pharm.co.jp/newslist/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.nikko-pharm.co.jp/wp-content/uploads/2022/10/50-Isopropanol-For-Disinfection-nikko-SDS-260202.pdf",
-    "form1_pdf_local": "日興製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "日新製薬株式会社",
-    "form1_url": "https://www.yg-nissin.co.jp/products/download/nissin-stablesupply01_260402.xlsx",
+    "form1_url": "https://www.yg-nissin.co.jp/products/download/nissin-stablesupply01_260612.xlsx",
     "form1_direct": true,
     "form1_local": "日新製薬株式会社_form1.xlsx"
   },
@@ -801,9 +669,7 @@
     "company": "日東メディック株式会社",
     "form1_url": "https://www.nittomedic.co.jp/info/kouhatu-antei.php",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.nittomedic.co.jp/info/images/youshiki1.pdf",
-    "form1_pdf_local": "日東メディック株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "日東薬品工業株式会社",
@@ -819,13 +685,13 @@
   },
   {
     "company": "ニプロ株式会社",
-    "form1_url": "https://med.nipro.co.jp/stable_supply",
+    "form1_url": "https://med.nipro.co.jp/pharmaceuticals/stable-supply",
     "form1_direct": false,
     "form1_local": null
   },
   {
     "company": "日本アルコン株式会社",
-    "form1_url": "https://alcon.widen.net/s/z57rsjqmkb/format-circled-digit-one_dec13_2024_ri-benarukon_yang-shi1_hou-fa-yi-yao-pin-qing-bao-gong-kai_2024nian12yue13ri-geng-xin",
+    "form1_url": "https://www.myalcon.com/jp/hcp-notices/",
     "form1_direct": false,
     "form1_local": null
   },
@@ -839,21 +705,17 @@
     "company": "日本化薬株式会社",
     "form1_url": "https://mink.nipponkayaku.co.jp/product/anteikyoukyu.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://mink.nipponkayaku.co.jp/close/pdf/tekigousei.pdf",
-    "form1_pdf_local": "日本化薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "日本ケミファ株式会社",
     "form1_url": "https://www.nc-medical.com/stablesupply_overview_top.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.nc-medical.com/fm4d3f000001ax6c-att/fm4d3f000001axmi.pdf",
-    "form1_pdf_local": "日本ケミファ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "日本ジェネリック株式会社",
-    "form1_url": "https://medical.nihon-generic.co.jp/uploadfiles/information_of_stablesupply/youshiki_01_20260508.xlsx",
+    "form1_url": "https://medical.nihon-generic.co.jp/uploadfiles/information_of_stablesupply/youshiki_01_20260701.xlsx",
     "form1_direct": true,
     "form1_local": "日本ジェネリック株式会社_form1.xlsx"
   },
@@ -871,31 +733,21 @@
   },
   {
     "company": "日本臓器製薬株式会社",
-    "form1_url": "https://www.nippon-zoki.co.jp/medical/",
+    "form1_url": "https://www.nippon-zoki.co.jp/mtassets/files/a6d656cb8bcce22dc23dc3361f123c81634c8dbc.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.nippon-zoki.co.jp/mtassets/files/c5567962f28babd9785137807d59b58a61591b82.pdf",
-    "form1_pdf_local": "日本臓器製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "日本メジフィジックス株式会社",
     "form1_url": "https://www.nmp.co.jp/corpo/csr/stable_supply",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.nmp.co.jp/sites/default/files/corpo/csr/stable_supply/form1_stable_supply_202604.pdf",
-    "form1_pdf_local": "日本メジフィジックス株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "日本薬品工業株式会社",
     "form1_url": "https://www.npi-inc.co.jp/medical/products/kashika",
     "form1_direct": false,
     "form1_local": null
-  },
-  {
-    "company": "ネオクリティケア製薬株式会社",
-    "form1_url": "https://neocriticare.com/kouhatuanteikyokyu/excel/youshiki1_202505.xlsx",
-    "form1_direct": true,
-    "form1_local": "ネオクリティケア製薬株式会社_form1.xlsx"
   },
   {
     "company": "ノバルティス ファーマ株式会社",
@@ -925,21 +777,17 @@
     "company": "バクスター・ジャパン株式会社",
     "form1_url": "https://www.baxterpro.jp/products/anesthesia/sugammadex_sodium_information",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.baxterpro.jp/sites/g/files/ebysai771/files/2026-04/f1_jouhounokouhyou_202604.pdf",
-    "form1_pdf_local": "バクスター_ジャパン株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "原沢製薬工業株式会社",
     "form1_url": "https://www.harasawa.co.jp/ethical/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.harasawa.co.jp/wp_co/wp-content/themes/harasawa/pdf/info_ar.pdf",
-    "form1_pdf_local": "原沢製薬工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "PDRファーマ株式会社",
-    "form1_url": "https://www.pdradiopharma.com/wpeptip/wp-content/themes/wpeptip/_assets/docs/pdf/hcw/top/stablesupply.pdf",
+    "form1_url": "https://www.pdradiopharma.com/uploads/stablesupply.pdf",
     "form1_direct": false,
     "form1_local": null
   },
@@ -947,25 +795,19 @@
     "company": "株式会社ビーブランド・メディコーデンタル",
     "form1_url": "https://bee.co.jp/generic_supply/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://bee.co.jp/wp/wp-content/uploads/2026/04/85d86d45dbbb892f1e6a33c2317e1f11.pdf",
-    "form1_pdf_local": "株式会社ビーブランド_メディコーデンタル_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "ビオフェルミン製薬株式会社",
-    "form1_url": "https://www.biofermin.co.jp/information/20251015.pdf",
+    "form1_url": "https://www.biofermin.co.jp/information/20260415.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.biofermin.co.jp/information/20251015.pdf",
-    "form1_pdf_local": "ビオフェルミン製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "株式会社ビオメディクス",
     "form1_url": "https://biomedix.co.jp/medical/?url=https://biomedix.co.jp/medical/top/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://biomedix.co.jp/wp-content/uploads/2026/04/a50d725d4bb35526f68084eae444db83.pdf",
-    "form1_pdf_local": "株式会社ビオメディクス_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "光製薬株式会社",
@@ -977,67 +819,47 @@
     "company": "久光製薬株式会社",
     "form1_url": "https://www.hisamitsu-pharm.jp/product/generic/index.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.hisamitsu-pharm.jp/product/pdf/code.pdf",
-    "form1_pdf_local": "久光製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "ファイザー株式会社",
-    "form1_url": "https://www.pfizermedicalinformation.jp/sites/default/files/resource/drug_code_202604_1.xlsx",
-    "form1_direct": true,
-    "form1_local": "ファイザー株式会社_form1.xlsx"
+    "form1_url": "https://www.pfizermedicalinformation.jp/",
+    "form1_direct": false,
+    "form1_local": null
   },
   {
     "company": "フェリング・ファーマ株式会社",
-    "form1_url": "https://www.mhlw.go.jp/content/10800000/001485038.pdf",
-    "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.mhlw.go.jp/content/10800000/001485038.pdf",
-    "form1_pdf_local": "フェリング_ファーマ株式会社_form1.pdf"
+    "form1_url": "https://www.ferringconnect.jp/wp-content/uploads/2025/10/product_code_202501004.xlsx",
+    "form1_direct": true,
+    "form1_local": "フェリング_ファーマ株式会社_form1.xlsx"
   },
   {
     "company": "株式会社フェルゼンファーマ",
     "form1_url": "https://www.feldsenfpharma.co.jp/anteikyokyuguide.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.feldsenfpharma.co.jp/dcms_media/other/youshiki1_20260415.pdf",
-    "form1_pdf_local": "株式会社フェルゼンファーマ_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "富士化学工業株式会社",
     "form1_url": "https://www.fujichemical.co.jp/generic/index.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.fujichemical.co.jp/generic/res/pdf/genericdrugs_style1.pdf",
-    "form1_pdf_local": "富士化学工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "富士製薬工業株式会社",
     "form1_url": "https://www.fuji-pharma.jp/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.fuji-pharma.jp/res/supply/doc_1.pdf",
-    "form1_pdf_local": "富士製薬工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "藤永製薬株式会社",
     "form1_url": "https://fujinaga-pharm.co.jp/medical/products.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://fujinaga-pharm.co.jp/medical/pdf/temp/pi_et_20_20250325.pdf",
-    "form1_pdf_local": "藤永製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "富士フイルム富山化学株式会社",
     "form1_url": "https://hc.fujifilm.com/fftc/ja/information/stablesupply",
-    "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://asset-hc.fujifilm.com/hc/fftc/files/2026-04/27b816f0975e58ccb8fdea98988c22a7/fftc_supply01_260410.pdf",
-    "form1_pdf_local": "富士フイルム富山化学株式会社_form1.pdf"
-  },
-  {
-    "company": "富士フイルムワコーケミカル株式会社",
-    "form1_url": null,
     "form1_direct": false,
     "form1_local": null
   },
@@ -1045,33 +867,25 @@
     "company": "株式会社伏見製薬所",
     "form1_url": "https://www.fushimi.co.jp/for-medical-personnel/guideline.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.fushimi.co.jp/for-medical-personnel/pdf/privacy.pdf",
-    "form1_pdf_local": "株式会社伏見製薬所_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "藤本製薬株式会社",
     "form1_url": "https://www.fujimoto-pharm.co.jp/jp/iyakuhin/iyakuhin.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.fujimoto-pharm.co.jp/wp-content/uploads/YS-008-_26-04.pdf",
-    "form1_pdf_local": "藤本製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "株式会社富士薬品",
     "form1_url": "https://www.fujiyakuhin.co.jp/medicine/m-fujiyakuhin/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.fujiyakuhin.co.jp/pdf/business/production/environmental_report2024.pdf",
-    "form1_pdf_local": "株式会社富士薬品_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "扶桑薬品工業株式会社",
     "form1_url": "https://www.fuso-pharm.co.jp/med/ph/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.fuso-pharm.co.jp/med/wp-content/uploads/sites/2/2025/04/stable_supply_for_dialysis2025.pdf",
-    "form1_pdf_local": "扶桑薬品工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "ブリオファーマ株式会社",
@@ -1083,23 +897,13 @@
     "company": "ブリストル・マイヤーズスクイブ販売株式会社",
     "form1_url": "https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/dasatinib/supply_das-lenbmsh.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/dasatinib/supply_das-lenbmsh.pdf",
-    "form1_pdf_local": "ブリストル_マイヤーズスクイブ販売株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "フレゼニウス　カービ　ジャパン株式会社",
     "form1_url": "https://www.fresenius-kabi.com/jp/%E3%83%8B%E3%83%A5%E3%83%BC%E3%82%B9",
     "form1_direct": false,
     "form1_local": null
-  },
-  {
-    "company": "フレゼニウス　メディカル　ケア　ジャパン株式会社",
-    "form1_url": "https://freseniusmedicalcare.jp/corporate-disclosure/",
-    "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://freseniusmedicalcare.com/content/dam/fresenius-medical-care/japan/corporate-disclosure/archive/2024supply1.pdf",
-    "form1_pdf_local": "フレゼニウス_メディカル_ケア_ジャパン株式会社_form1.pdf"
   },
   {
     "company": "堀井薬品工業株式会社",
@@ -1111,45 +915,35 @@
     "company": "本草製薬株式会社",
     "form1_url": "https://www.honzo.co.jp/medical/availability.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.honzo.co.jp/medical/doc/HNZGS01_202604.pdf",
-    "form1_pdf_local": "本草製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "株式会社MAE",
     "form1_url": "https://saas.actibookone.com/content/detail?param=eyJjb250ZW50TnVtIjo1ODg1MTl9&detailFlg=1&pNo=1",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://files.actibookone.com/contents/16900/588519-20260114113256/original.pdf?Policy=eyJTdGF0ZW1lbnQiOlt7IkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc3ODYxMDk5NH19fV19&Signature=SRL2qf4czoHGE6ScEI4faL7Xp98NUB-6YbB7YQMrqxh0I9XlaxEPvoCiirp04~otdlJZ-65qw0E0Xpjl~EXWltmo50joKaC0Ew8SAI~cy4fUnXSUeethgTKtBDKDQ9zEP9BagXpceOeLCuXR08-fpiwpXl7TGsFKOaOU7CXzL8yUGpAK9XiYNYz0KGhONIl9Q5H~Ak8zHVVk8nnCrdT1QanWt-3slhAMxDDJLiM94iqYZJ4tt93Oun-bEYZCDXhq6M3MNQ2rMTopMHesJCV6u60U1JhedGtJ-~wZEjAg0OrkA8Xqpt-sDLuKLB8pMNSi2lkQy2pvFCcdQDJCv76vwQ__&Key-Pair-Id=APKAJBZGQAONT53PE2FA&response-content-disposition=attachment%3Bfilename%2A%3DUTF-8%27%27%25E6%25A7%2598%25E5%25BC%258F%25EF%25BC%2591%25E3%2580%2580%25E5%25AE%2589%25E5%25AE%259A%25E4%25BE%259B%25E7%25B5%25A6%25E3%2581%25AB%25E9%2596%25A2%25E9%2580%25A3%25E3%2581%2599%25E3%2582%258B%25E6%2583%2585%25E5%25A0%25B1%25E3%2581%25AE%25E5%2585%25AC%25E8%25A1%25A8.pdf",
-    "form1_pdf_local": "株式会社MAE_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "マグミット製薬株式会社",
     "form1_url": "https://magmitt.com/medical/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://magmitt.com/wp-content/uploads/2022/09/mynumber.pdf",
-    "form1_pdf_local": "マグミット製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "丸石製薬株式会社",
     "form1_url": "https://www.maruishi-pharm.co.jp/medical/information_generic-drugs/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.maruishi-pharm.co.jp/medical/maruishi-admin/wp-content/themes/maruishi-pharm/assets/pdf/zisyutenken.pdf",
-    "form1_pdf_local": "丸石製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "マルホ株式会社",
     "form1_url": "https://www.maruho.co.jp/medical/pdf/stable_supply/stable_supply1.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.maruho.co.jp/medical/pdf/stable_supply/stable_supply1.pdf",
-    "form1_pdf_local": "マルホ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "三笠製薬株式会社",
-    "form1_url": "https://www.mikasaseiyaku.co.jp/md/mdtop/stable_supply",
+    "form1_url": "https://www.mhlw.go.jp/content/10800000/001708401.pdf",
     "form1_direct": false,
     "form1_local": null
   },
@@ -1157,21 +951,17 @@
     "company": "ミヤリサン製薬株式会社",
     "form1_url": "https://www.miyarisan.com/medical/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.miyarisan.com/wp/wp-content/uploads/2026/04/95aa0d009199909ab3d9c4e611fbd225.pdf",
-    "form1_pdf_local": "ミヤリサン製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "ムネ製薬株式会社",
-    "form1_url": "https://www.mhlw.go.jp/content/10800000/001602780.pdf",
+    "form1_url": "https://www.mhlw.go.jp/content/10800000/001708407.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.mhlw.go.jp/content/10800000/001602780.pdf",
-    "form1_pdf_local": "ムネ製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "Meiji Seika ファルマ株式会社",
-    "form1_url": "https://www.meiji-seika-pharma.co.jp/medical/product_med/gssg/index.html",
+    "form1_url": "https://meiji-medical-net.com/product/generic/gssg/",
     "form1_direct": false,
     "form1_local": null
   },
@@ -1185,45 +975,35 @@
     "company": "メルスモン製薬株式会社",
     "form1_url": "https://melsmon.co.jp/medicine/stable_supply_info.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://melsmon.co.jp/wp-content/uploads/stable_supply_info1.pdf",
-    "form1_pdf_local": "メルスモン製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "持田製薬株式会社",
     "form1_url": "https://med.mochida.co.jp/products/stable_supply/index.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://med.mochida.co.jp/products/stable_supply/pdf/mp_file01_260415.pdf",
-    "form1_pdf_local": "持田製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "持田製薬販売株式会社",
     "form1_url": "https://www.mochida-sales.co.jp/dis/stable_supply/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.mochida-sales.co.jp/dis/stable_supply/pdf/mps_file01_260415.pdf",
-    "form1_pdf_local": "持田製薬販売株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "森下仁丹株式会社",
     "form1_url": "https://www.jintan.co.jp/medical_info/info/supply.php",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.jintan.co.jp/medical_info/image/pdf/20260408_01.pdf",
-    "form1_pdf_local": "森下仁丹株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "ヤクハン製薬株式会社",
     "form1_url": "https://yakuhan.co.jp/information",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://yakuhan.co.jp/wp/wp-content/uploads/2026/04/yousiki1-2026-1.pdf",
-    "form1_pdf_local": "ヤクハン製薬株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "山善製薬株式会社",
-    "form1_url": "https://www.yamazen-pharm.co.jp/?topic=%E5%BE%8C%E7%99%BA%E5%93%81%E3%81%AE%E5%AE%89%E5%AE%9A%E4%BE%9B%E7%B5%A6%E3%81%AB%E9%96%A2%E9%80%A3%E3%81%99%E3%82%8B%E6%83%85%E5%A0%B1%E3%81%AE%E5%85%AC%E8%A1%A8%EF%BC%88%E6%A7%98%E5%BC%8F%EF%BC%91-2",
+    "form1_url": "https://www.yamazen-pharm.co.jp/?topic=%e5%be%8c%e7%99%ba%e5%93%81%e3%81%ae%e5%ae%89%e5%ae%9a%e4%be%9b%e7%b5%a6%e3%81%ab%e9%96%a2%e9%80%a3%e3%81%99%e3%82%8b%e6%83%85%e5%a0%b1%e3%81%ae%e5%85%ac%e8%a1%a8%ef%bc%88%e6%a7%98%e5%bc%8f%ef%bc%91-3",
     "form1_direct": false,
     "form1_local": null
   },
@@ -1237,13 +1017,11 @@
     "company": "祐徳薬品工業株式会社",
     "form1_url": "https://www.yutokuyakuhin.co.jp/info/info01.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.yutokuyakuhin.co.jp/info/pdf/code.pdf",
-    "form1_pdf_local": "祐徳薬品工業株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "株式会社陽進堂",
-    "form1_url": "https://www.yoshindo.jp/db/antei.php",
+    "form1_url": "https://yoshindoholdings.co.jp/data_base/db/antei.php",
     "form1_direct": false,
     "form1_local": null
   },
@@ -1251,48 +1029,30 @@
     "company": "吉田製薬株式会社",
     "form1_url": "https://www.yoshida-pharm.co.jp/pdf/antei-kyokyu.pdf",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.yoshida-pharm.co.jp/pdf/antei-kyokyu.pdf",
-    "form1_pdf_local": "吉田製薬株式会社_form1.pdf"
-  },
-  {
-    "company": "ライオン株式会社",
-    "form1_url": "https://www.lion.co.jp/ja/products/information/medical/",
-    "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.lion.co.jp/ja/products/information/medical/pdf/supply01.pdf",
-    "form1_pdf_local": "ライオン株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "リョートーファイン株式会社",
     "form1_url": "https://www.ryo-to.co.jp/medical_drugs.html",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.ryo-to.co.jp/_userdata/news_list/news000025.pdf",
-    "form1_pdf_local": "リョートーファイン株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "ロートニッテン株式会社",
     "form1_url": "https://www.rohto-nitten.co.jp/medical/supply/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.rohto-nitten.co.jp/upload/minfo/323/nn25-07-1_epinastinlx01launch.pdf",
-    "form1_pdf_local": "ロートニッテン株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "ロートニッテンファーマ株式会社",
     "form1_url": "https://www.rohto-nitten.co.jp/medical/supply/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.rohto-nitten.co.jp/upload/minfo/323/nn25-07-1_epinastinlx01launch.pdf",
-    "form1_pdf_local": "ロートニッテンファーマ株式会社_form1.pdf"
+    "form1_local": null
   },
   {
     "company": "わかもと製薬株式会社",
     "form1_url": "https://www.wakamoto-pharm.co.jp/medical/stable-supply/",
     "form1_direct": false,
-    "form1_local": null,
-    "form1_pdf_url": "https://www.wakamoto-pharm.co.jp/upd/pdf/0000001457_1.pdf",
-    "form1_pdf_local": "わかもと製薬株式会社_form1.pdf"
+    "form1_local": null
   }
 ]
